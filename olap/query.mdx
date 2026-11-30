@@ -41,7 +41,8 @@ WHERE [Waktu].[12 Bulan Terakhir]
 -- Catatan: fakta tidak punya kolom nilai diskon, jadi yang ditampilkan
 -- persentase diskon promosi (atribut dimensi) dan selisih harga reseller.
 -- ============================================================
-WITH MEMBER [Measures].[Persentase Diskon] AS '[Promosi].CurrentMember.Properties("Persentase Diskon")'
+WITH MEMBER [Measures].[Persentase Diskon] AS '[Promosi].CurrentMember.Properties("Persentase Diskon")',
+    FORMAT_STRING = '0.00%'
 SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Unit], [Measures].[Jumlah Pesanan],
         [Measures].[Persentase Diskon], [Measures].[Selisih Harga Reseller %]} ON COLUMNS,
        Order(Filter([Promosi].[Promosi].Members, NOT IsEmpty([Measures].[Nilai Penjualan])),
