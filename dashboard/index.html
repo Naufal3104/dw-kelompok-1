@@ -7,28 +7,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/output.css?v=2">
+  <link rel="stylesheet" href="assets/output.css?v=3">
   <script src="assets/lib/chart.umd.min.js?v=2"></script>
 </head>
 <body class="h-full flex flex-col min-h-screen">
-  <nav id="global-nav" class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-ink-800">
+  <nav id="global-nav" class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center gap-4">
           <a href="index.html" class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-copper-600 border-2 border-ink-500 flex items-center justify-center font-mono font-bold text-xs shadow-brutal">
+            <div class="w-8 h-8 bg-copper-600 border-2 border-slate-300 flex items-center justify-center font-mono font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]">
               DW
             </div>
-            <span class="text-xl font-display font-bold text-ink-50 tracking-tight">DW Kelompok 1</span>
+            <span class="text-xl font-display font-bold text-slate-900 tracking-tight">DW Kelompok 1</span>
           </a>
-          <nav class="hidden md:flex items-center gap-1 bg-ink-800 p-1 rounded-lg border border-ink-700 shadow-brutal">
+          <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]">
             <button type="button" class="nav-item active" data-page="dashboard">Dashboard</button>
             <button type="button" class="nav-item" data-page="analysis">Analysis</button>
             <button type="button" class="nav-item" data-page="olap">OLAP View</button>
           </nav>
         </div>
         <div class="flex items-center gap-3">
-          <span class="hidden sm:block text-sm text-ink-400 font-mono">Penjualan Reseller &nbsp;|&nbsp; v2.0</span>
+          <span class="hidden sm:block text-sm text-slate-500 font-mono">Penjualan Reseller &nbsp;|&nbsp; v2.0</span>
           <div class="w-1 h-1 bg-copper-500 rounded-full animate-pulse"></div>
         </div>
       </div>
@@ -39,9 +39,9 @@
     <div class="max-w-7xl mx-auto">
       <header class="page-header">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html" class="font-mono text-xs text-ink-500 hover:text-copper-400">Dashboard</a>
+          <a href="index.html" class="font-mono text-xs text-slate-500 hover:text-copper-600">Dashboard</a>
           <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-          <span class="font-mono text-xs text-ink-500">Pertanyaan Bisnis</span>
+          <span class="font-mono text-xs text-slate-500">Pertanyaan Bisnis</span>
         </nav>
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
@@ -49,10 +49,10 @@
             <p class="page-subtitle">Lima pertanyaan bisnis yang dijawab melalui visualisasi data warehouse — setiap angka diambil langsung dari cube, tidak ada duplikasi.</p>
           </div>
           <div class="flex items-end gap-2">
-            <a href="#" class="btn-secondary font-mono text-sm">
+            <button type="button" class="btn-secondary font-mono text-sm">
               <span>Export Data</span>
               <svg class="w-4 h-4 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </a>
+            </button>
           </div>
         </div>
       </header>
@@ -103,6 +103,51 @@
         </article>
       </div>
 
+      <!-- Filter Global -->
+      <div class="card mb-8 animate-fade-in-up" style="animation-delay: 0.1s">
+        <header class="flex items-center justify-between mb-6">
+          <h2 class="section-title text-lg font-display font-bold">Filter Global</h2>
+          <span class="font-mono text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded border border-slate-200">Berlaku untuk semua chart</span>
+        </header>
+        <div class="flex flex-wrap items-center gap-4 max-w-2xl">
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Tahun</label>
+            <select class="filter-select" id="filter-tahun">
+              <option value="">Semua Tahun</option>
+              <option value="2011">2011</option>
+              <option value="2012" selected>2012</option>
+              <option value="2013">2013</option>
+              <option value="2014">2014</option>
+            </select>
+          </div>
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Kategori Produk</label>
+            <select class="filter-select" id="filter-kategori">
+              <option value="">Semua Kategori</option>
+              <option value="Bikes">Bikes</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Components">Components</option>
+            </select>
+          </div>
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Negara</label>
+            <select class="filter-select" id="filter-negara">
+              <option value="">Semua Negara</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+              <option value="FR">France</option>
+              <option value="GB">United Kingdom</option>
+              <option value="DE">Germany</option>
+            </select>
+          </div>
+          <button type="button" class="btn-secondary h-10 flex-shrink-0 whitespace-nowrap">
+            <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d="M21 12v5h-5\"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
       <!-- Question Badges -->
       <div class="flex flex-wrap gap-2 mb-8">
         <span class="badge copper">P1. Tren per kategori</span>
@@ -121,7 +166,7 @@
               <div class="w-3 h-3 rounded-full bg-copper-400 shadow-[0_0_0_2px_rgba(180,83,9,0.4)]"></div>
               <h2 class="section-title text-lg font-display font-bold">P1. Tren Penjualan per Bulan</h2>
             </div>
-            <span class="font-mono text-xs text-ink-400 bg-ink-800 px-2 py-1 rounded border border-ink-700">Klik legenda untuk toggle</span>
+            <span class="font-mono text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded border border-slate-200">Klik legenda untuk toggle</span>
           </header>
           <div class="chart-container h-[400px]">
             <canvas id="chart-tren" aria-label="Tren penjualan per bulan per kategori"></canvas>
@@ -150,7 +195,7 @@
               <div class="w-3 h-3 rounded-full bg-copper-500 shadow-[0_0_0_2px_rgba(180,83,9,0.4)]"></div>
               <h2 class="section-title text-lg font-display font-bold">P4. Penjualan per Negara</h2>
             </div>
-            <span class="font-mono text-xs text-ink-400 bg-ink-800 px-2 py-1 rounded border border-ink-700">Cross-filter aktif</span>
+            <span class="font-mono text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded border border-slate-200">Cross-filter aktif</span>
           </header>
           <div class="chart-container h-[320px]">
             <canvas id="chart-negara" aria-label="Penjualan per negara pelanggan"></canvas>
@@ -164,7 +209,7 @@
               <div class="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_0_2px_rgba(245,158,11,0.4)]"></div>
               <h2 class="section-title text-lg font-display font-bold">P3. Margin per Kategori</h2>
             </div>
-            <span class="font-mono text-xs text-ink-400 bg-ink-800 px-2 py-1 rounded border border-ink-700">Tabel lengkap</span>
+            <span class="font-mono text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded border border-slate-200">Tabel lengkap</span>
           </header>
           <div class="chart-container h-[320px]">
             <canvas id="chart-kategori" aria-label="Margin per kategori produk"></canvas>
@@ -173,10 +218,10 @@
       </div>
 
       <!-- Profitabilitas Reseller Card -->
-      <section class="card-overlap animate-fade-in-up" style="animation-delay: 0.25s">
+      <section class="card animate-fade-in-up" style="animation-delay: 0.25s">
         <header class="flex items-center justify-between mb-6">
           <h2 class="section-title text-lg font-display font-bold">P5. Profitabilitas Reseller</h2>
-          <span class="font-mono text-xs text-ink-400">Tabel lengkap</span>
+          <span class="font-mono text-xs text-slate-400">Tabel lengkap</span>
         </header>
         <div class="overflow-x-auto">
           <table class="data-table" id="tabel-profit">
@@ -195,46 +240,46 @@
                 <td class="text-right font-mono">$8.54M</td>
                 <td class="text-right font-mono">12.450</td>
                 <td class="text-right font-mono">$1.15M</td>
-                <td class="text-right font-mono text-copper-400">13.4%</td>
+                <td class="text-right font-mono text-copper-600">13.4%</td>
               </tr>
               <tr>
                 <td class="font-medium font-mono">Metro Cycles</td>
                 <td class="text-right font-mono">$7.23M</td>
                 <td class="text-right font-mono">9.820</td>
-                <td class="text-right font-mono text-copper-400">$892.3K</td>
-                <td class="text-right font-mono text-copper-400">12.3%</td>
+                <td class="text-right font-mono text-copper-600">$892.3K</td>
+                <td class="text-right font-mono text-copper-600">12.3%</td>
               </tr>
               <tr>
                 <td class="font-medium font-mono">Pro Ride Supply</td>
                 <td class="text-right font-mono">$5.18M</td>
                 <td class="text-right font-mono">8.150</td>
-                <td class="text-right font-mono text-copper-400">$742.8K</td>
-                <td class="text-right font-mono text-copper-400">14.3%</td>
+                <td class="text-right font-mono text-copper-600">$742.8K</td>
+                <td class="text-right font-mono text-copper-600">14.3%</td>
               </tr>
               <tr>
                 <td class="font-medium font-mono">Elite Wheels</td>
                 <td class="text-right font-mono">$4.92M</td>
                 <td class="text-right font-mono">6.980</td>
-                <td class="text-right font-mono text-copper-400">$615.4K</td>
-                <td class="text-right font-mono text-copper-400">12.5%</td>
+                <td class="text-right font-mono text-copper-600">$615.4K</td>
+                <td class="text-right font-mono text-copper-600">12.5%</td>
               </tr>
               <tr>
                 <td class="font-medium font-mono">Summit Sports</td>
                 <td class="text-right font-mono">$3.87M</td>
                 <td class="text-right font-mono">5.420</td>
-                <td class="text-right font-mono text-copper-400">$521.9K</td>
-                <td class="text-right font-mono text-copper-400">13.5%</td>
+                <td class="text-right font-mono text-copper-600">$521.9K</td>
+                <td class="text-right font-mono text-copper-600">13.5%</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <footer class="mt-16 pt-8 border-t border-ink-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-400 font-mono">
-        <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-ink-800 px-1.5 py-0.5 rounded text-copper-300">fact_penjualan_reseller</code> (filter <code class="bg-ink-800 px-1.5 py-0.5 rounded text-copper-300">OnlineOrderFlag = 0</code>)</p>
+      <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
+        <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">fact_penjualan_reseller</code> (filter <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">OnlineOrderFlag = 0</code>)</p>
         <nav class="flex items-center gap-4">
-          <a href="#" class="text-copper-400 hover:text-copper-300 font-semibold">Lihat Analysis →</a>
-          <a href="#" class="text-copper-400 hover:text-copper-300 font-semibold">Buka OLAP View →</a>
+          <a href="#" class="text-copper-600 hover:text-copper-500 font-semibold" onclick="event.preventDefault()">Lihat Analysis →</a>
+          <a href="#" class="text-copper-600 hover:text-copper-500 font-semibold" onclick="event.preventDefault()">Buka OLAP View →</a>
         </nav>
       </footer>
     </div>

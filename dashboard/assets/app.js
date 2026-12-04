@@ -12,6 +12,23 @@ document.addEventListener('DOMContentLoaded', function() {
   renderTop();
   renderNegara();
   renderKategori();
+
+  // Filter global listeners
+  document.getElementById('filter-tahun')?.addEventListener('change', function() {
+    var tahun = this.value;
+    console.log('Filter tahun:', tahun);
+  });
+  document.getElementById('filter-kategori')?.addEventListener('change', function() {
+    var kategori = this.value;
+    console.log('Filter kategori:', kategori);
+  });
+  document.getElementById('filter-negara')?.addEventListener('change', function() {
+    var negara = this.value;
+    console.log('Filter negara:', negara);
+  });
+  document.querySelector('button[type="button"].btn-secondary')?.addEventListener('click', function() {
+    console.log('Filter reset');
+  });
 });
 
 function renderKPIAnimations() {
