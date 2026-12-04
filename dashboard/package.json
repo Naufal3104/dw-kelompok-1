@@ -1,0 +1,12 @@
+{
+  "name": "dw-dashboard-kelompok1",
+  "version": "2.0.0",
+  "description": "Dashboard Penjualan Reseller - Editorial Industrial Frontend",
+  "scripts": {
+    "dev": "npx tailwindcss -i ./assets/input.css -o ./assets/output.css --watch",
+    "build": "npx tailwindcss -i ./assets/input.css -o ./assets/output.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}
