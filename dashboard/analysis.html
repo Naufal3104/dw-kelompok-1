@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisis Penjualan Reseller | DW Kelompok 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/output.css?v=3">
+  <script src="assets/lib/chart.umd.min.js?v=2"></script>
+  <style>
+    /* Styling khusus laman Analysis — Light Mode (Editorial Industrial) */
+    .toc-sticky {
+      position: sticky;
+      top: 4rem;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .toc-scroll {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      overflow-x: auto;
+      padding: 0.625rem 0;
+      scrollbar-width: thin;
+    }
+    .toc-link {
+      white-space: nowrap;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #64748b;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .toc-link:hover {
+      color: #b45309;
+      background: #fdf2e9;
+    }
+    .toc-link.active {
+      color: #b45309;
+      background: rgba(180, 83, 9, 0.08);
+      border-color: #f7d5b4;
+    }
+
+    .analysis-section {
+      padding-top: 2.5rem;
+      scroll-margin-top: 8.5rem;
+    }
+    .analysis-section + .analysis-section {
+      margin-top: 2.5rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .schema-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      padding: 0.625rem 0.875rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+    .schema-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 0.7rem;
+      color: #78350f;
+      background: #fdf2e9;
+      border: 1px solid #f7d5b4;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+    }
+    .olap-link {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #b45309;
+      background: #ffffff;
+      border: 1px solid #d97706;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.375rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .olap-link:hover {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    .analysis-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 1024px) {
+      .analysis-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .analysis-grid-7-5 {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      }
+    }
+
+    .keyfind {
+      border-left: 4px solid #b45309;
+    }
+
+    /* Penanda angka dinamis (data-v) & peringatan narasi basi (data-expect) */
+    [data-v] {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      border-bottom: 1px dotted #94a3b8;
+      cursor: help;
+      padding: 0 0.125rem;
+      border-radius: 0.125rem;
+    }
+    [data-v].basi {
+      background-color: #ffe4e6;
+      color: #be123c;
+      border-bottom: 2px solid #e11d48;
+      font-weight: 700;
+    }
+
+    .banner-warning {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.875rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid #fecdd3;
+      border-left: 4px solid #e11d48;
+      background-color: #fff1f2;
+      color: #9f1239;
+      font-size: 0.875rem;
+      font-weight: 600;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .banner-warning.on {
+      display: flex;
+    }
+
+    .narrative-list {
+      list-style: decimal;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .narrative-list li {
+      color: #334155;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+    .narrative-prose p {
+      margin-bottom: 0.875rem;
+      font-size: 0.9375rem;
+      color: #334155;
+    }
+    .narrative-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .quality-row {
+      display: flex;
+      gap: 0.875rem;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .quality-row.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .quality-row.info {
+      background: #fdf2e9;
+      border-color: #f7d5b4;
+    }
+    .quality-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+    .quality-row.warn .quality-icon {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .quality-row.info .quality-icon {
+      background: #fbe7d6;
+      color: #78350f;
+    }
+
+    .rec-item {
+      display: flex;
+      gap: 0.875rem;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .rec-num {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      background: #b45309;
+      color: #ffffff;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.8125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    th.sortable:hover {
+      background-color: #f1f5f9;
+      color: #b45309;
+    }
+    th.sortable::after {
+      content: " ↕";
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    th.sortable[data-sort="asc"]::after {
+      content: " ↑";
+      color: #b45309;
+      font-weight: 700;
+    }
+    th.sortable[data-sort="desc"]::after {
+      content: " ↓";
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .text-emerald { color: #059669; }
+    .text-rose { color: #dc2626; }
+
+    .search-input {
+      width: 100%;
+      padding: 0.625rem 1rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      color: #334155;
+    }
+    .search-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #b45309;
+      border-color: transparent;
+    }
+
+    .btn-copper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: 1px solid #92400e;
+      transition: background-color 0.15s ease;
+    }
+    .btn-copper:hover {
+      background: #92400e;
+    }
+    .btn-pager {
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-pager:hover:not(:disabled) {
+      border-color: #b45309;
+      color: #b45309;
+    }
+    .btn-pager:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col min-h-screen">
+  <!-- Global Fixed Navbar -->
+  <nav id="global-nav" class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+          <a href="index.html" class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-copper-600 border-2 border-slate-300 flex items-center justify-center font-mono font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]" style="color:#fff">
+              DW
+            </div>
+            <span class="text-xl font-display font-bold text-slate-900 tracking-tight">DW Kelompok 1</span>
+          </a>
+          <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]">
+            <button type="button" class="nav-item" data-page="dashboard">Dashboard</button>
+            <button type="button" class="nav-item active" data-page="analysis">Analysis</button>
+            <button type="button" class="nav-item" data-page="olap">OLAP View</button>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:block text-sm text-slate-500 font-mono">Penjualan Reseller &nbsp;|&nbsp; v2.0</span>
+          <div class="w-1 h-1 bg-copper-500 rounded-full animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Header -->
+  <header class="pt-24 pb-6 px-4 sm:px-6 lg:px-8 border-b border-slate-200" style="background:#ffffff">
+    <div class="max-w-7xl mx-auto">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html" class="font-mono text-xs text-slate-500 hover:text-copper-600">Dashboard</a>
+        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        <span class="font-mono text-xs text-slate-500">Analysis</span>
+      </nav>
+
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <span class="badge copper mb-3">Analisis Mendalam · Cube Penjualan Reseller</span>
+          <h1 class="page-title" style="font-size:clamp(1.85rem,3.5vw,2.75rem);line-height:1.1">Analisis Penjualan Reseller Adventure Works</h1>
+          <p class="page-subtitle mt-2">
+            Analisis naratif atas <b data-v="ringkasan.pesanan" data-f="bil">3.806</b> pesanan reseller
+            (<b data-v="ringkasan.unit" data-f="bil">214.516</b> unit) dari
+            <b data-v="ringkasan.awal" data-f="tgl">31 Mei 2011</b> sampai
+            <b data-v="ringkasan.akhir" data-f="tgl">1 Mei 2014</b>.
+            Susunan bagian mengikuti dimensi pada <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600 text-xs">olap/schema.xml</code>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <button type="button" id="btn-simulasi" class="btn-secondary font-mono text-xs" style="padding:0.5rem 0.875rem">
+            Simulasi Narasi Basi
+          </button>
+          <a href="index.html" class="btn-copper font-mono text-xs" style="text-decoration:none">
+            ← Kembali ke Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Warning Banner (aktif saat data-expect gagal) -->
+      <div id="banner-warning" class="banner-warning" role="alert">
+        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span id="banner-text"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Table of Contents -->
+  <nav class="toc-sticky px-4 sm:px-6 lg:px-8" aria-label="Daftar isi laman analysis">
+    <div class="max-w-7xl mx-auto toc-scroll">
+      <a href="#ringkasan" class="toc-link active">1. Ringkasan</a>
+      <a href="#waktu" class="toc-link">2. Waktu (P5)</a>
+      <a href="#produk" class="toc-link">3. Produk (P1)</a>
+      <a href="#reseller" class="toc-link">4. Reseller &amp; Sales (P2–P3)</a>
+      <a href="#wilayah" class="toc-link">5. Wilayah</a>
+      <a href="#promosi" class="toc-link">6. Promosi &amp; Kirim (P4)</a>
+      <a href="#catatan-data" class="toc-link">7. Catatan Data</a>
+      <a href="#rekomendasi" class="toc-link">8. Rekomendasi</a>
+      <a href="#penjelajah" class="toc-link">9. Penjelajah Pesanan</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 pb-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- ========== 1. RINGKASAN ========== -->
+      <section id="ringkasan" class="analysis-section">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="section-title mb-1">1. Ringkasan &amp; Temuan Utama</h2>
+            <p class="text-sm text-slate-500">Empat metrik agregat seluruh periode dari cube <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600 text-xs">Penjualan Reseller</code> (baris tanggal key -1 dikecualikan).</p>
+          </div>
+          <span class="font-mono text-xs text-slate-400">Diperbarui: <span id="tanggal-narasi"></span></span>
+        </div>
+
+        <div class="grid grid-responsive gap-5 mb-6">
+          <article class="kpi-card copper">
+            <div class="kpi-label">Nilai Penjualan</div>
+            <div class="kpi-value"><b data-v="ringkasan.nilai" data-f="usd">$80.487.703</b></div>
+            <div class="kpi-delta positive">Measure: SUM(nilai_penjualan)</div>
+          </article>
+          <article class="kpi-card amber">
+            <div class="kpi-label">Jumlah Pesanan</div>
+            <div class="kpi-value"><b data-v="ringkasan.pesanan" data-f="bil">3.806</b></div>
+            <div class="kpi-delta positive"><b data-v="ringkasan.reseller_aktif" data-f="bil">635</b>&nbsp;reseller aktif</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Margin Perusahaan %</div>
+            <div class="kpi-value"><b data-v="ringkasan.margin_perusahaan" data-f="pct">0,6%</b></div>
+            <div class="kpi-delta negative">Laba kotor: <b data-v="ringkasan.laba_perusahaan" data-f="usd">$476.900</b></div>
+          </article>
+          <article class="kpi-card copper">
+            <div class="kpi-label">Margin Reseller %</div>
+            <div class="kpi-value"><b data-v="ringkasan.margin_reseller" data-f="pct">41,5%</b></div>
+            <div class="kpi-delta positive">Rata-rata order: <b data-v="ringkasan.nilai_per_pesanan" data-f="usd">$21.148</b></div>
+          </article>
+        </div>
+
+        <div class="card keyfind">
+          <h3 class="text-lg font-display font-bold text-slate-900 mb-3">Temuan Utama</h3>
+          <ol class="narrative-list">
+            <li>
+              <strong>Pertumbuhan Tahunan Konsisten (P5):</strong> Penjualan tahun penuh
+              <b data-v="banding.tahun" data-f="th">2013</b> naik
+              <b data-v="banding.naik" data-f="pct" data-expect="naik">+42,3%</b> dibanding
+              <b data-v="banding.tahun_lalu" data-f="th">2012</b>. Pada tahun parsial
+              <b data-v="ytd.tahun" data-f="th">2014</b> (Jan–<b data-v="ytd.bulan_akhir" data-f="bln">Mei</b>),
+              omzet mencapai <b data-v="ytd.nilai" data-f="usd"></b>, tumbuh
+              <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b> terhadap periode sama tahun sebelumnya.
+            </li>
+            <li>
+              <strong>Paradoks Kategori Bikes vs Non-Bikes (P1):</strong> Kategori <em>Bikes</em> menyumbang
+              <b data-v="kat.Bikes.porsi" data-f="pct" data-expect=">0.7"></b> dari total nilai penjualan, tetapi
+              margin perusahaannya justru negatif (<b data-v="kat.Bikes.margin" data-f="pct" data-expect="turun"></b>).
+              Seluruh laba perusahaan ditopang oleh <em>Components</em> (<b data-v="kat.Components.margin" data-f="pct"></b>),
+              <em>Clothing</em> (<b data-v="kat.Clothing.margin" data-f="pct"></b>), dan
+              <em>Accessories</em> (<b data-v="kat.Accessories.margin" data-f="pct" data-expect=">kat.Bikes.margin"></b>)
+              meski porsi aksesoris baru <b data-v="kat.Accessories.porsi" data-f="pct" data-expect="<0.05"></b>.
+            </li>
+            <li>
+              <strong>Konsentrasi Pasar &amp; Reseller (P2):</strong> Wilayah
+              <b data-v="wilayah.0.kode_negara" data-f="teks">US</b> menjadi pasar terbesar dengan porsi
+              <b data-v="wilayah.0.porsi" data-f="pct"></b>, sementara tiga negara teratas menyumbang
+              <b data-v="d.negara_top3" data-f="pct"></b> dari total penjualan reseller.
+            </li>
+            <li>
+              <strong>Profitabilitas Reseller Tinggi:</strong> Secara keseluruhan, reseller menikmati margin rata-rata
+              <b data-v="ringkasan.margin_reseller" data-f="pct"></b> terhadap harga katalog standar, sementara diskon promosi
+              terbesar berasal dari skema <b data-v="promosi.0.jenis" data-f="teks"></b>.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ========== 2. WAKTU (P5) ========== -->
+      <section id="waktu" class="analysis-section">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="badge copper">P5</span>
+          <h2 class="section-title mb-0">2. Dimensi Waktu — Tren Penjualan Reseller</h2>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Bagaimana tren penjualan reseller bergerak per bulan dibandingkan tahun sebelumnya.</p>
+
+        <div class="schema-bar">
+          <span>Dari <code class="font-mono">schema.xml</code>:</span>
+          <span class="schema-tag">Dimensi Waktu</span>
+          <span>Tahun &gt; Semester &gt; Kuartal &gt; Bulan &gt; Tanggal</span>
+          <span class="schema-tag">Measure</span>
+          <span>Nilai Penjualan, Jumlah Pesanan</span>
+          <a href="#" class="olap-link" onclick="event.preventDefault()" title="Query MDX: waktu">
+            Query OLAP: waktu →
+          </a>
+        </div>
+
+        <div class="analysis-grid-2 analysis-grid-7-5 mb-6">
+          <div class="chart-card">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-4">Nilai Penjualan &amp; Jumlah Pesanan per Bulan</h3>
+            <div class="chart-container" style="height:340px">
+              <canvas id="chart-bulan" aria-label="Grafik nilai penjualan dan jumlah pesanan per bulan"></canvas>
+            </div>
+          </div>
+          <div class="card narrative-prose">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-3">Apa yang Terlihat</h3>
+            <p>
+              Penjualan reseller tumbuh kuat dari tahun ke tahun. Pada tahun penuh
+              <b data-v="banding.tahun" data-f="th"></b>, total penjualan mencapai
+              <b data-v="banding.nilai" data-f="usd"></b>, meningkat
+              <b data-v="banding.naik" data-f="pct" data-expect="naik"></b> dibandingkan tahun
+              <b data-v="banding.tahun_lalu" data-f="th"></b> (<b data-v="banding.nilai_lalu" data-f="usd"></b>).
+            </p>
+            <p>
+              Pola musiman terlihat berulang dengan puncak transaksi terjadi pada kuartal 2 dan kuartal 3 setiap tahunnya,
+              sejalan dengan ekspansi lini produk sejak <b data-v="d.mulai_aks" data-f="tgl"></b>.
+            </p>
+            <p>
+              <strong>Perbandingan Tahun Parsial:</strong> Data tahun <b data-v="ytd.tahun" data-f="th"></b> baru tercatat hingga bulan
+              <b data-v="ytd.bulan_akhir" data-f="bln"></b>. Membandingkan periode parsial
+              (<b data-v="ytd.nilai" data-f="usd"></b>) dengan periode bulan yang sama tahun lalu
+              (<b data-v="ytd.nilai_lalu" data-f="usd"></b>) menunjukkan pertumbuhan sebenarnya sebesar
+              <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b>.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-display font-bold text-slate-900">Ringkasan Penjualan per Tahun</h3>
+            <span class="font-mono text-xs text-slate-400">Klik header untuk urutkan</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table" id="tabel-bulan">
+              <thead>
+                <tr>
+                  <th class="sortable">Tahun</th>
+                  <th class="sortable text-right">Cakupan Bulan</th>
+                  <th class="sortable text-right">Nilai Penjualan</th>
+                  <th class="sortable text-right">Jumlah Pesanan</th>
+                  <th class="sortable text-right">Rata-rata / Pesanan</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 3. PRODUK (P1) ========== -->
+      <section id="produk" class="analysis-section">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="badge copper">P1</span>
+          <h2 class="section-title mb-0">3. Dimensi Produk — Penjualan &amp; Margin per Kategori</h2>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Kategori produk apa yang penjualannya tertinggi dan mana yang paling menguntungkan bagi perusahaan maupun reseller.</p>
+
+        <div class="schema-bar">
+          <span>Dari <code class="font-mono">schema.xml</code>:</span>
+          <span class="schema-tag">Dimensi Produk</span>
+          <span>Kategori &gt; Subkategori &gt; Produk (SCD Tipe 2)</span>
+          <span class="schema-tag">Calculated Member</span>
+          <span>Margin Perusahaan %, Margin Reseller %</span>
+          <a href="#" class="olap-link" onclick="event.preventDefault()" title="Query MDX: produk, produk_tahun">
+            Query OLAP: produk →
+          </a>
+        </div>
+
+        <div class="analysis-grid-2 mb-6">
+          <div class="chart-card">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-4">Margin Perusahaan % per Kategori Produk</h3>
+            <div class="chart-container" style="height:300px">
+              <canvas id="chart-margin" aria-label="Grafik margin perusahaan per kategori produk"></canvas>
+            </div>
+            <p class="text-xs text-slate-400 font-mono mt-3">
+              Margin dihitung dari agregat total: (Nilai Penjualan − Biaya Standar) / Nilai Penjualan, identik dengan calculated member di cube.
+            </p>
+          </div>
+          <div class="card narrative-prose">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-3">Apa yang Terlihat</h3>
+            <p>
+              Omzet sangat terkonsentrasi pada kategori <strong>Bikes</strong> dengan kontribusi
+              <b data-v="kat.Bikes.porsi" data-f="pct"></b> (<b data-v="kat.Bikes.nilai" data-f="usd"></b>).
+              Namun karena potongan harga grosir reseller cukup besar, margin perusahaan pada kategori ini bernilai
+              <b data-v="kat.Bikes.margin" data-f="pct" data-expect="turun"></b>.
+            </p>
+            <p>
+              Sebaliknya, kategori <strong>Accessories</strong> membukukan margin perusahaan tertinggi sebesar
+              <b data-v="kat.Accessories.margin" data-f="pct" data-expect=">kat.Bikes.margin"></b>
+              dengan volume <b data-v="kat.Accessories.unit" data-f="bil"></b> unit, disusul
+              <strong>Clothing</strong> (<b data-v="kat.Clothing.margin" data-f="pct"></b>) dan
+              <strong>Components</strong> (<b data-v="kat.Components.margin" data-f="pct"></b>).
+            </p>
+            <p>
+              Dari sudut pandang mitra reseller, <em>Margin Reseller %</em> konsisten tinggi di kisaran
+              40%–42% di seluruh kategori, menandakan insentif ritel yang sangat menarik untuk produk Adventure Works.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-display font-bold text-slate-900">Rincian per Subkategori Produk</h3>
+            <span class="font-mono text-xs text-slate-400">Klik header untuk urutkan</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table" id="tabel-subkategori">
+              <thead>
+                <tr>
+                  <th class="sortable">Kategori</th>
+                  <th class="sortable">Subkategori</th>
+                  <th class="sortable text-right">Nilai Penjualan</th>
+                  <th class="sortable text-right">Porsi</th>
+                  <th class="sortable text-right">Unit</th>
+                  <th class="sortable text-right">Margin Perusahaan %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 4. RESELLER & SALES PERSON (P2 & P3) ========== -->
+      <section id="reseller" class="analysis-section">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="badge amber">P2</span>
+          <span class="badge copper">P3</span>
+          <h2 class="section-title mb-0">4. Dimensi Reseller &amp; Sales Person</h2>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Mitra reseller dengan kontribusi penjualan terbesar serta kinerja tenaga penjual per wilayah (12 bulan terakhir).</p>
+
+        <div class="schema-bar">
+          <span>Dari <code class="font-mono">schema.xml</code>:</span>
+          <span class="schema-tag">Dimensi Reseller</span>
+          <span>Tipe Bisnis &gt; Reseller</span>
+          <span class="schema-tag">Dimensi Sales Person</span>
+          <span>Sales Person × Wilayah</span>
+          <a href="#" class="olap-link" onclick="event.preventDefault()" title="Query MDX: reseller, sales_person">
+            Query OLAP: reseller &amp; sales →
+          </a>
+        </div>
+
+        <div class="analysis-grid-2">
+          <div class="card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-display font-bold text-slate-900">P2. Top Reseller Kontributor Terbesar</h3>
+              <span class="badge amber">Top 8</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table" id="tabel-reseller">
+                <thead>
+                  <tr>
+                    <th class="sortable">Reseller</th>
+                    <th class="sortable">Tipe Bisnis</th>
+                    <th class="sortable text-right">Penjualan</th>
+                    <th class="sortable text-right">Unit</th>
+                    <th class="sortable text-right">Margin Reseller</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-display font-bold text-slate-900">P3. Kinerja Sales Person per Wilayah</h3>
+              <span class="badge copper">12 Bulan Terakhir</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table" id="tabel-sales">
+                <thead>
+                  <tr>
+                    <th class="sortable">Sales Person</th>
+                    <th class="sortable">Wilayah</th>
+                    <th class="sortable text-right">Penjualan</th>
+                    <th class="sortable text-right">Pesanan</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 5. WILAYAH ========== -->
+      <section id="wilayah" class="analysis-section">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="badge copper">Wireframe · Wilayah</span>
+          <h2 class="section-title mb-0">5. Dimensi Wilayah — Pasar per Negara &amp; Region</h2>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Distribusi geografis penjualan reseller menurut grup benua, negara, dan wilayah penjualan.</p>
+
+        <div class="schema-bar">
+          <span>Dari <code class="font-mono">schema.xml</code>:</span>
+          <span class="schema-tag">Dimensi Wilayah</span>
+          <span>Grup &gt; Negara &gt; Wilayah</span>
+          <span class="schema-tag">Measure</span>
+          <span>Nilai Penjualan, Jumlah Pesanan</span>
+          <a href="#" class="olap-link" onclick="event.preventDefault()" title="Query MDX: wilayah">
+            Query OLAP: wilayah →
+          </a>
+        </div>
+
+        <div class="analysis-grid-2 mb-6">
+          <div class="chart-card">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-4">Nilai Penjualan per Negara</h3>
+            <div class="chart-container" style="height:300px">
+              <canvas id="chart-negara-analisis" aria-label="Grafik nilai penjualan per negara"></canvas>
+            </div>
+          </div>
+          <div class="card narrative-prose">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-3">Apa yang Terlihat</h3>
+            <p>
+              Pasar Amerika Utara mendominasi penjualan reseller.
+              <b data-v="wilayah.0.nama_negara" data-f="teks"></b> (<b data-v="wilayah.0.kode_negara" data-f="teks"></b>)
+              menyumbang <b data-v="wilayah.0.porsi" data-f="pct"></b> dari total omzet, diikuti oleh
+              <b data-v="wilayah.1.nama_negara" data-f="teks"></b> (<b data-v="wilayah.1.porsi" data-f="pct"></b>) dan
+              <b data-v="wilayah.2.nama_negara" data-f="teks"></b> (<b data-v="wilayah.2.porsi" data-f="pct"></b>).
+            </p>
+            <p>
+              Secara kumulatif, tiga negara teratas menyumbang <b data-v="d.negara_top3" data-f="pct"></b>
+              dari keseluruhan nilai penjualan, sedangkan wilayah Eropa (<em>France</em>, <em>United Kingdom</em>, <em>Germany</em>) dan
+              Pasifik (<em>Australia</em>) memiliki peluang ekspansi basis mitra reseller baru.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-display font-bold text-slate-900">Rincian Penjualan per Negara</h3>
+            <span class="font-mono text-xs text-slate-400">Klik header untuk urutkan</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table" id="tabel-wilayah">
+              <thead>
+                <tr>
+                  <th class="sortable">Negara</th>
+                  <th class="sortable">Grup</th>
+                  <th class="sortable text-right">Nilai Penjualan</th>
+                  <th class="sortable text-right">Porsi</th>
+                  <th class="sortable text-right">Pesanan</th>
+                  <th class="sortable text-right">Reseller Aktif</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 6. PROMOSI & PENGIRIMAN (P4) ========== -->
+      <section id="promosi" class="analysis-section">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="badge amber">P4</span>
+          <h2 class="section-title mb-0">6. Dimensi Promosi &amp; Metode Pengiriman</h2>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Efektivitas skema promosi terhadap volume transaksi dan rata-rata durasi pengiriman per metode logistik.</p>
+
+        <div class="schema-bar">
+          <span>Dari <code class="font-mono">schema.xml</code>:</span>
+          <span class="schema-tag">Dimensi Promosi</span>
+          <span>Kategori Promo / Jenis Promo &gt; Promosi</span>
+          <span class="schema-tag">Dimensi Metode Kirim</span>
+          <span class="schema-tag">Role-Playing</span>
+          <span>Waktu Kirim − Waktu Pesan</span>
+          <a href="#" class="olap-link" onclick="event.preventDefault()" title="Query MDX: promosi, kirim">
+            Query OLAP: promosi &amp; kirim →
+          </a>
+        </div>
+
+        <div class="analysis-grid-2">
+          <div class="card">
+            <h3 class="text-base font-display font-bold text-slate-900 mb-4">P4. Efektivitas Jenis Promosi</h3>
+            <div class="overflow-x-auto mb-4">
+              <table class="data-table" id="tabel-promo">
+                <thead>
+                  <tr>
+                    <th class="sortable">Jenis Promosi</th>
+                    <th class="sortable text-right">Baris</th>
+                    <th class="sortable text-right">Penjualan</th>
+                    <th class="sortable text-right">Estimasi Diskon</th>
+                    <th class="sortable text-right">Diskon %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="text-sm text-slate-500">
+              Sebagian besar transaksi (<b data-v="promosi.0.baris" data-f="bil"></b> baris item) terjadi pada kategori
+              <b data-v="promosi.0.jenis" data-f="teks"></b>. Di antara promo berdiskon, skema
+              <b data-v="promosi.1.jenis" data-f="teks"></b> memberi dorongan volume unit tertinggi dengan tarif diskon moderat.
+            </p>
+          </div>
+
+          <div class="chart-card flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-display font-bold text-slate-900 mb-4">Rata-rata Lama Kirim per Metode (Hari)</h3>
+              <div class="chart-container" style="height:240px">
+                <canvas id="chart-kirim" aria-label="Grafik rata-rata lama pengiriman per metode"></canvas>
+              </div>
+            </div>
+            <p class="text-sm text-slate-500 mt-4">
+              Metode <b data-v="d.kirim_tercepat.metode" data-f="teks"></b> mencatat rata-rata pengiriman tercepat
+              (<b data-v="d.kirim_tercepat.rata_lama" data-f="hari"></b>), sedangkan mayoritas pesanan reseller
+              (<b data-v="d.kirim_utama.pesanan" data-f="bil"></b> pesanan) dikirim menggunakan
+              <b data-v="d.kirim_utama.metode" data-f="teks"></b> dengan rata-rata
+              <b data-v="d.kirim_utama.rata_lama" data-f="hari"></b>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 7. CATATAN DATA ========== -->
+      <section id="catatan-data" class="analysis-section">
+        <h2 class="section-title mb-1">7. Catatan Data &amp; Kualitas</h2>
+        <p class="text-sm text-slate-500 mb-4">Keputusan pemodelan data warehouse dan keterbatasan data sumber yang memengaruhi interpretasi angka.</p>
+
+        <div id="data-quality-list" class="flex flex-col gap-3"></div>
+      </section>
+
+      <!-- ========== 8. REKOMENDASI ========== -->
+      <section id="rekomendasi" class="analysis-section">
+        <h2 class="section-title mb-1">8. Rekomendasi Bisnis</h2>
+        <p class="text-sm text-slate-500 mb-4">Langkah tindak lanjut yang diturunkan langsung dari temuan analisis cube.</p>
+
+        <ol id="rekomendasi-list" class="flex flex-col gap-3"></ol>
+      </section>
+
+      <!-- ========== 9. PENJELAJAH PESANAN ========== -->
+      <section id="penjelajah" class="analysis-section">
+        <h2 class="section-title mb-1">9. Penjelajah Pesanan</h2>
+        <p class="text-sm text-slate-500 mb-4">
+          Telusuri dan saring transaksi berdasarkan <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600 text-xs">sales_order_number</code>
+          (degenerate dimension pada <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600 text-xs">fact_penjualan_reseller</code>).
+        </p>
+
+        <div class="card mb-4">
+          <div class="grid grid-responsive gap-4">
+            <div>
+              <label for="filter-tahun-jelajah" class="block text-xs font-medium text-slate-500 mb-1.5">Tahun</label>
+              <select id="filter-tahun-jelajah" class="filter-select">
+                <option value="">Semua Tahun</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-kat-jelajah" class="block text-xs font-medium text-slate-500 mb-1.5">Kategori</label>
+              <select id="filter-kat-jelajah" class="filter-select">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-neg-jelajah" class="block text-xs font-medium text-slate-500 mb-1.5">Negara</label>
+              <select id="filter-neg-jelajah" class="filter-select">
+                <option value="">Semua Negara</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-cari-jelajah" class="block text-xs font-medium text-slate-500 mb-1.5">Cari Nomor Pesanan</label>
+              <input id="filter-cari-jelajah" type="search" class="search-input font-mono" placeholder="Contoh: SO43659 atau SO51">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-3">
+          <p id="jelajah-info" class="font-mono text-xs text-slate-500"></p>
+          <button type="button" id="btn-reset-jelajah" class="font-mono text-xs text-copper-600 hover:text-copper-500 font-semibold">
+            Reset Saringan
+          </button>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="overflow-x-auto">
+            <table class="data-table" id="tabel-pesanan" style="box-shadow:none;border-radius:0">
+              <thead>
+                <tr>
+                  <th>Nomor Pesanan</th>
+                  <th>Tanggal Pesan</th>
+                  <th>Negara</th>
+                  <th>Kategori Dominan</th>
+                  <th class="text-right">Baris</th>
+                  <th class="text-right">Unit</th>
+                  <th class="text-right">Nilai Penjualan</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <button type="button" id="btn-prev" class="btn-pager">← Sebelumnya</button>
+          <span id="page-info" class="font-mono text-xs text-slate-500"></span>
+          <button type="button" id="btn-next" class="btn-pager">Berikutnya →</button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
+        <p class="font-mono text-xs">
+          Sumber: Data Warehouse Kelompok 1 — <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">fact_penjualan_reseller</code> (tampilan statis Light Mode)
+        </p>
+        <nav class="flex items-center gap-4">
+          <a href="index.html" class="text-copper-600 hover:text-copper-500 font-semibold">← Kembali ke Dashboard</a>
+          <a href="#" class="text-copper-600 hover:text-copper-500 font-semibold" onclick="event.preventDefault()">Buka OLAP View →</a>
+        </nav>
+      </footer>
+    </div>
+  </main>
+
+  <script src="assets/utils.js?v=2"></script>
+  <script src="assets/analysis.js?v=1"></script>
+</body>
+</html>

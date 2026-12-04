@@ -98,7 +98,7 @@ window.DW.initTheme = function() {
 };
 
 window.DW.setupNavigation = function() {
-  document.querySelectorAll('[data-page]').forEach(function(btn) {
+  document.querySelectorAll('.nav-item[data-page]').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -113,7 +113,7 @@ window.DW.setupNavigation = function() {
     btn.classList.remove('active');
   });
   var currentPage = document.body.getAttribute('data-page') || 'dashboard';
-  var activeBtn = document.querySelector('[data-page="' + currentPage + '"]');
+  var activeBtn = document.querySelector('.nav-item[data-page="' + currentPage + '"]');
   if (activeBtn) activeBtn.classList.add('active');
 };
 
