@@ -285,7 +285,8 @@ function reseller(PDO $db, ?int $tahun, ?string $kategori, ?string $negara, ?int
         JOIN dim_wilayah w ON w.wilayah_key = f.wilayah_key
         $w AND f.reseller_key <> -1
         GROUP BY d.reseller_key, d.nama_reseller, d.tipe_bisnis, w.kode_negara
-        ORDER BY nilai DESC", $p), ['nilai', 'unit', 'laba_kotor']);
+        ORDER BY nilai DESC
+        LIMIT 10", $p), ['nilai', 'unit', 'laba_kotor']);
     foreach ($out as &$r) {
         $r['margin_reseller'] = $r['nilai'] ? $r['laba_kotor'] / $r['nilai'] : null;
     }

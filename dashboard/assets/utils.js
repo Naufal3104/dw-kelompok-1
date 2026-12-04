@@ -135,3 +135,23 @@ window.DW.throttle = function(fn, limit) {
     }
   };
 };
+
+// window.DW.api(endpoint, params) -> fetch ke api/api.php, return JSON
+window.DW.api = function(endpoint, params) {
+  var qs = [];
+  if (params) {
+    Object.keys(params).forEach(function(k) {
+      var v = params[k];
+      if (v !== null && v !== undefined && v !== '') {
+        qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+      }
+    });
+  }
+  var url = 'api/api.php?q=' + encodeURIComponent(endpoint);
+  if (qs.length) url += '&' + qs.join('&');
+  return fetch(url)
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+};
