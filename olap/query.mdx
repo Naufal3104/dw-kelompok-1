@@ -1,0 +1,82 @@
+-- query.mdx | Kelompok 1 - Penjualan Reseller | Mondrian 3.14
+-- Jalankan SATU query per kali di Schema Workbench (File > New > MDX Query).
+-- Nomor P1-P5 = pertanyaan bisnis di docs/piagam-proyek.md bagian 2.
+-- SQL pembanding dengan nomor yang sama ada di olap/query-pembanding.sql.
+
+-- ============================================================
+-- Query 1 | P1. Produk kategori apa yang penjualannya paling tinggi per kuartal?
+-- Baris: Tahun > Semester > Kuartal, kolom: Kategori.
+-- ============================================================
+SELECT NON EMPTY [Produk].[Kategori].Members ON COLUMNS,
+       NON EMPTY Descendants([Waktu].[Tahun].Members, [Waktu].[Kuartal], SELF_AND_BEFORE) ON ROWS
+FROM [Penjualan Reseller]
+WHERE [Measures].[Nilai Penjualan]
+
+-- ============================================================
+-- Query 2 | P2. Reseller mana yang memberikan kontribusi penjualan terbesar per tahun?
+-- 5 reseller teratas di setiap tahun yang punya penjualan.
+-- ============================================================
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Unit]} ON COLUMNS,
+       Generate(
+         Filter([Waktu].[Tahun].Members, NOT IsEmpty([Measures].[Nilai Penjualan])),
+         CrossJoin({[Waktu].CurrentMember},
+                   TopCount([Reseller].[Reseller].Members, 5, [Measures].[Nilai Penjualan]))
+       ) ON ROWS
+FROM [Penjualan Reseller]
+
+-- ============================================================
+-- Query 3 | P3. Bagaimana kinerja sales person per wilayah dalam 12 bulan terakhir?
+-- "12 bulan terakhir" = 12 bulan terakhir yang punya data penjualan.
+-- ============================================================
+WITH
+  SET [12 Bulan] AS 'Tail(Filter([Waktu].[Bulan].Members, NOT IsEmpty([Measures].[Nilai Penjualan])), 12)'
+  MEMBER [Waktu].[12 Bulan Terakhir] AS 'Aggregate([12 Bulan])'
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,
+       NON EMPTY CrossJoin([Sales Person].[Sales Person].Members, [Wilayah].[Wilayah].Members) ON ROWS
+FROM [Penjualan Reseller]
+WHERE [Waktu].[12 Bulan Terakhir]
+
+-- ============================================================
+-- Query 4 | P4. Promosi mana yang paling efektif dalam meningkatkan penjualan reseller?
+-- Catatan: fakta tidak punya kolom nilai diskon, jadi yang ditampilkan
+-- persentase diskon promosi (atribut dimensi) dan selisih harga reseller.
+-- ============================================================
+WITH MEMBER [Measures].[Persentase Diskon] AS '[Promosi].CurrentMember.Properties("Persentase Diskon")',
+    FORMAT_STRING = '0.00%'
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Unit], [Measures].[Jumlah Pesanan],
+        [Measures].[Persentase Diskon], [Measures].[Selisih Harga Reseller %]} ON COLUMNS,
+       Order(Filter([Promosi].[Promosi].Members, NOT IsEmpty([Measures].[Nilai Penjualan])),
+             [Measures].[Nilai Penjualan], BDESC) ON ROWS
+FROM [Penjualan Reseller]
+
+-- ============================================================
+-- Query 5 | P5. Bagaimana tren penjualan reseller per bulan dibandingkan tahun sebelumnya?
+-- ============================================================
+WITH
+  MEMBER [Measures].[Penjualan Tahun Lalu] AS
+    '([Measures].[Nilai Penjualan], ParallelPeriod([Waktu].[Tahun], 1, [Waktu].CurrentMember))',
+    FORMAT_STRING = '#,##0.00'
+  MEMBER [Measures].[Pertumbuhan %] AS
+    'IIf(IsEmpty([Measures].[Penjualan Tahun Lalu]), NULL,
+         IIf([Measures].[Penjualan Tahun Lalu] = 0, NULL,
+             [Measures].[Nilai Penjualan] / [Measures].[Penjualan Tahun Lalu] - 1))',
+    FORMAT_STRING = '0.00%'
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Penjualan Tahun Lalu], [Measures].[Pertumbuhan %]} ON COLUMNS,
+       NON EMPTY Descendants([Waktu].[Tahun].Members, [Waktu].[Bulan], SELF_AND_BEFORE) ON ROWS
+FROM [Penjualan Reseller]
+
+-- ============================================================
+-- Query 6 | Desain cube bagian 3. Laba reseller dan laba perusahaan per kategori produk.
+-- Memakai calculated member Margin Reseller % dan Margin Perusahaan %.
+-- ============================================================
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Laba Kotor Reseller], [Measures].[Margin Reseller %],
+        [Measures].[Laba Kotor Perusahaan], [Measures].[Margin Perusahaan %]} ON COLUMNS,
+       NON EMPTY [Produk].[Kategori].Members ON ROWS
+FROM [Penjualan Reseller]
+
+-- ============================================================
+-- Query 7 | Rekonsiliasi total cube dengan tabel fakta.
+-- ============================================================
+SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Unit], [Measures].[Jumlah Pesanan],
+        [Measures].[Rata-rata Nilai Order]} ON COLUMNS
+FROM [Penjualan Reseller]
