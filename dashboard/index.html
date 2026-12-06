@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/output.css?v=2">
   <script src="assets/lib/chart.umd.min.js?v=2"></script>
+  <script src="assets/config.js?v=2"></script>
 </head>
 <body class="h-full flex flex-col min-h-screen">
   <nav id="global-nav" class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-ink-800">
@@ -58,6 +59,27 @@
       </header>
 
       <div id="alert-container" class="mb-8"></div>
+
+      <!-- Filter global -->
+      <div class="flex flex-wrap items-end gap-4 mb-8 p-4 rounded-lg border border-ink-700 bg-ink-800/50">
+        <label class="flex flex-col gap-1 text-xs font-mono text-ink-400">
+          Tahun
+          <select id="f-tahun" class="bg-ink-900 border border-ink-700 rounded px-3 py-1.5 text-sm text-ink-50"></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-mono text-ink-400">
+          Kategori
+          <select id="f-kategori" class="bg-ink-900 border border-ink-700 rounded px-3 py-1.5 text-sm text-ink-50">
+            <option value="">Semua kategori</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-mono text-ink-400">
+          Negara
+          <select id="f-negara" class="bg-ink-900 border border-ink-700 rounded px-3 py-1.5 text-sm text-ink-50">
+            <option value="">Semua negara</option>
+          </select>
+        </label>
+        <span id="f-negara-note" class="text-xs font-mono text-copper-400 hidden">Difilter: klik batang negara untuk melepas</span>
+      </div>
 
       <!-- KPI Row -->
       <div class="grid grid-responsive gap-5 mb-12">
@@ -172,6 +194,21 @@
         </section>
       </div>
 
+      <!-- OLAP View: embed JPivot langsung di dashboard (same-origin lewat proxy /olap/) -->
+      <section class="chart-card animate-fade-in-up mb-12" style="animation-delay: 0.22s">
+        <header class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-copper-400 shadow-[0_0_0_2px_rgba(180,83,9,0.4)]"></div>
+            <h2 class="section-title text-lg font-display font-bold">OLAP View — Jelajahi Cube Sendiri</h2>
+          </div>
+          <a href="/olap/index.jsp" target="_blank" class="font-mono text-xs text-ink-400 bg-ink-800 px-2 py-1 rounded border border-ink-700 hover:text-copper-400">Buka layar penuh ↗</a>
+        </header>
+        <p class="font-mono text-xs text-ink-400 mb-3">Tabel pivot JPivot langsung tertanam di sini. Drill-down, putar sumbu, filter, atau ekspor tanpa pindah halaman.</p>
+        <div class="rounded-lg overflow-hidden border border-ink-700" style="height: 640px;">
+          <iframe id="olap-frame" src="/olap/index.jsp?embed=1" title="OLAP View - JPivot" style="width:100%; height:100%; border:0; background:transparent;"></iframe>
+        </div>
+      </section>
+
       <!-- Profitabilitas Reseller Card -->
       <section class="card-overlap animate-fade-in-up" style="animation-delay: 0.25s">
         <header class="flex items-center justify-between mb-6">
@@ -183,64 +220,31 @@
             <thead>
               <tr>
                 <th>Reseller</th>
+                <th>Tipe Bisnis</th>
                 <th class="text-right">Nilai Penjualan</th>
                 <th class="text-right">Jumlah Unit</th>
                 <th class="text-right">Laba Kotor</th>
                 <th class="text-right">Margin %</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td class="font-medium font-mono">Advanced Bikes</td>
-                <td class="text-right font-mono">$8.54M</td>
-                <td class="text-right font-mono">12.450</td>
-                <td class="text-right font-mono">$1.15M</td>
-                <td class="text-right font-mono text-copper-400">13.4%</td>
-              </tr>
-              <tr>
-                <td class="font-medium font-mono">Metro Cycles</td>
-                <td class="text-right font-mono">$7.23M</td>
-                <td class="text-right font-mono">9.820</td>
-                <td class="text-right font-mono text-copper-400">$892.3K</td>
-                <td class="text-right font-mono text-copper-400">12.3%</td>
-              </tr>
-              <tr>
-                <td class="font-medium font-mono">Pro Ride Supply</td>
-                <td class="text-right font-mono">$5.18M</td>
-                <td class="text-right font-mono">8.150</td>
-                <td class="text-right font-mono text-copper-400">$742.8K</td>
-                <td class="text-right font-mono text-copper-400">14.3%</td>
-              </tr>
-              <tr>
-                <td class="font-medium font-mono">Elite Wheels</td>
-                <td class="text-right font-mono">$4.92M</td>
-                <td class="text-right font-mono">6.980</td>
-                <td class="text-right font-mono text-copper-400">$615.4K</td>
-                <td class="text-right font-mono text-copper-400">12.5%</td>
-              </tr>
-              <tr>
-                <td class="font-medium font-mono">Summit Sports</td>
-                <td class="text-right font-mono">$3.87M</td>
-                <td class="text-right font-mono">5.420</td>
-                <td class="text-right font-mono text-copper-400">$521.9K</td>
-                <td class="text-right font-mono text-copper-400">13.5%</td>
-              </tr>
+            <tbody id="tabel-profit-body">
+              <tr><td colspan="6" class="text-center font-mono text-ink-500 py-6">Memuat...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <footer class="mt-16 pt-8 border-t border-ink-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-400 font-mono">
-        <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-ink-800 px-1.5 py-0.5 rounded text-copper-300">fact_penjualan_reseller</code> (filter <code class="bg-ink-800 px-1.5 py-0.5 rounded text-copper-300">OnlineOrderFlag = 0</code>)</p>
+        <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-ink-800 px-1.5 py-0.5 rounded text-copper-300">fact_penjualan_reseller</code> (reseller channel; transaksi online disimpan terpisah)</p>
         <nav class="flex items-center gap-4">
-          <a href="#" class="text-copper-400 hover:text-copper-300 font-semibold">Lihat Analysis →</a>
-          <a href="#" class="text-copper-400 hover:text-copper-300 font-semibold">Buka OLAP View →</a>
+          <a href="analysis.html" class="text-copper-400 hover:text-copper-300 font-semibold">Lihat Analysis →</a>
+          <a href="#" id="link-olap" class="text-copper-400 hover:text-copper-300 font-semibold">Buka OLAP View →</a>
         </nav>
       </footer>
     </div>
   </main>
 
-  <script src="assets/utils.js?v=2"></script>
-  <script src="assets/app.js?v=2"></script>
+  <script src="assets/utils.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
 </body>
 </html>
