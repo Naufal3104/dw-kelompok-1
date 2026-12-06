@@ -181,7 +181,8 @@ function analisis(PDO $db): array {
         AND f.produk_key <> -1 GROUP BY p.kategori ORDER BY mulai", []);
 
     // Dimensi Wilayah: Negara > Wilayah
-    $out['wilayah'] = $q("SELECT w.kode_negara AS nama_negara, w.nama_wilayah, w.grup, SUM(f.nilai_penjualan) AS nilai,
+    $out['wilayah'] = $q("SELECT w.kode_negara, w.kode_negara AS nama_negara, w.nama_wilayah, w.grup,
+        SUM(f.nilai_penjualan) AS nilai,
         COUNT(DISTINCT f.sales_order_id) AS pesanan, COUNT(DISTINCT f.wilayah_key) AS reseller
         " . DARI . " JOIN dim_wilayah w ON w.wilayah_key = f.wilayah_key
         $W AND f.wilayah_key <> -1 GROUP BY w.kode_negara, w.nama_wilayah, w.grup ORDER BY nilai DESC",
