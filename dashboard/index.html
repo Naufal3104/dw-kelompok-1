@@ -292,29 +292,17 @@
         </div>
       </section>
 
-      <!-- OLAP View: embed JPivot langsung di dashboard (same-origin lewat proxy nginx /olap/) -->
-      <section id="olap" class="card animate-fade-in-up mt-12" style="animation-delay: 0.3s">
-        <header class="flex items-center justify-between mb-4">
-          <h2 class="section-title text-lg font-display font-bold" style="margin-bottom:0">OLAP View — Jelajahi Cube Sendiri</h2>
-          <a href="/olap/index.jsp" target="_blank" class="font-mono text-xs text-copper-600 hover:text-copper-500 font-semibold">Buka layar penuh ↗</a>
-        </header>
-        <p class="font-mono text-xs text-slate-500 mb-3">Tabel pivot JPivot (Mondrian, db_warehouse) tertanam di sini. Drill-down, putar sumbu, filter, atau ekspor tanpa pindah halaman.</p>
-        <div class="rounded-lg overflow-hidden border border-slate-200" style="height: 640px;">
-          <iframe id="olap-frame" src="/olap/index.jsp?embed=1" title="OLAP View - JPivot" style="width:100%; height:100%; border:0;"></iframe>
-        </div>
-      </section>
-
       <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
         <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">fact_penjualan_reseller</code> (filter <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">OnlineOrderFlag = 0</code>)</p>
         <nav class="flex items-center gap-4">
           <a href="analysis.html" class="text-copper-600 hover:text-copper-500 font-semibold">Lihat Analysis →</a>
-          <a href="#olap" class="text-copper-600 hover:text-copper-500 font-semibold">Buka OLAP View →</a>
+          <a href="olap.html" class="text-copper-600 hover:text-copper-500 font-semibold">Buka OLAP View →</a>
         </nav>
       </footer>
     </div>
   </main>
 
-  <script src="assets/utils.js?v=2"></script>
+  <script src="assets/utils.js?v=3"></script>
   <script src="assets/app.js?v=2"></script>
 </body>
 </html>

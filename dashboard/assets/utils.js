@@ -105,7 +105,7 @@ window.DW.setupNavigation = function() {
       var page = btn.getAttribute('data-page');
       if (page === 'dashboard') window.location.href = 'index.html';
       else if (page === 'analysis') window.location.href = 'analysis.html';
-      else if (page === 'olap') window.location.href = 'index.html#olap';
+      else if (page === 'olap') window.location.href = 'olap.html';
     });
   });
 

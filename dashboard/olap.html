@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OLAP View | DW Kelompok 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/output.css?v=3">
+  <script src="assets/lib/chart.umd.min.js?v=2"></script>
+</head>
+<body class="h-full flex flex-col min-h-screen" data-page="olap">
+  <nav id="global-nav" class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+          <a href="index.html" class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-copper-600 border-2 border-slate-300 flex items-center justify-center font-mono font-bold text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]" style="color:#ffffff">
+              DW
+            </div>
+            <span class="text-xl font-display font-bold text-slate-900 tracking-tight">DW Kelompok 1</span>
+          </a>
+          <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)]">
+            <button type="button" class="nav-item" data-page="dashboard">Dashboard</button>
+            <button type="button" class="nav-item" data-page="analysis">Analysis</button>
+            <button type="button" class="nav-item active" data-page="olap">OLAP View</button>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:block text-sm text-slate-500 font-mono">Penjualan Reseller</span>
+          <div class="w-1 h-1 bg-copper-500 rounded-full animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8" style="max-width: 100%;">
+    <div class="max-w-7xl mx-auto">
+      <header class="page-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html" class="font-mono text-xs text-slate-500 hover:text-copper-600">Dashboard</a>
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          <span class="font-mono text-xs text-slate-500">OLAP View</span>
+        </nav>
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h1 class="page-title">OLAP View</h1>
+            <p class="page-subtitle">Tabel pivot JPivot (Mondrian) atas cube Penjualan Reseller dari db_warehouse. Pilih query, lalu drill-down, putar sumbu, filter, atau ekspor.</p>
+          </div>
+          <div class="flex items-end gap-2">
+            <a href="/olap/index.jsp" target="_blank" class="btn-secondary font-mono text-sm" style="text-decoration:none">Buka layar penuh ↗</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="card" style="padding:0;overflow:hidden">
+        <!-- ponytail: tinggi tetap 80vh; ganti ke auto-resize via postMessage kalau tabel sering terpotong -->
+        <iframe id="olap-frame" src="/olap/index.jsp?embed=1" title="OLAP View - JPivot" style="width:100%; height:80vh; min-height:600px; border:0;"></iframe>
+      </section>
+
+      <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
+        <p class="font-mono text-xs">Sumber: Data Warehouse Kelompok 1 — <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">fact_penjualan_reseller</code> (filter <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">OnlineOrderFlag = 0</code>)</p>
+        <nav class="flex items-center gap-4">
+          <a href="analysis.html" class="text-copper-600 hover:text-copper-500 font-semibold">Lihat Analysis →</a>
+          <a href="index.html" class="text-copper-600 hover:text-copper-500 font-semibold">← Kembali ke Dashboard</a>
+        </nav>
+      </footer>
+    </div>
+  </main>
+
+  <script src="assets/utils.js?v=3"></script>
+  <script>window.DW.initTheme(); window.DW.setupNavigation();</script>
+</body>
+</html>
