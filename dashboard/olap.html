@@ -48,15 +48,13 @@
             <h1 class="page-title">OLAP View</h1>
             <p class="page-subtitle">Tabel pivot JPivot (Mondrian) atas cube Penjualan Reseller dari db_warehouse. Pilih query, lalu drill-down, putar sumbu, filter, atau ekspor.</p>
           </div>
-          <div class="flex items-end gap-2">
-            <a href="/olap/index.jsp" target="_blank" class="btn-secondary font-mono text-sm" style="text-decoration:none">Buka layar penuh ↗</a>
-          </div>
         </div>
       </header>
 
       <section class="card" style="padding:0;overflow:hidden">
         <!-- ponytail: tinggi tetap 80vh; ganti ke auto-resize via postMessage kalau tabel sering terpotong -->
         <iframe id="olap-frame" src="/olap/index.jsp?embed=1" title="OLAP View - JPivot" style="width:100%; height:80vh; min-height:600px; border:0;"></iframe>
+        <script>var q=new URLSearchParams(location.search).get('query'); if (q) document.getElementById('olap-frame').src='/olap/view.jsp?embed=1&query='+encodeURIComponent(q);</script>
       </section>
 
       <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
