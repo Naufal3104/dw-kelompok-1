@@ -6,8 +6,10 @@
 
 @layer base {
   :root {
-    --bg-gradient: linear-gradient(135deg, #0f0e0d 0%, #292524 100%);
-    --ink-900: #292524;
+    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    --ink-900: #0f172a;
+    --ink-500: #64748b;
+    --ink-400: #94a3b8;
     --copper-600: #b45309;
     --amber-500: #f59e0b;
   }
@@ -17,18 +19,18 @@
   }
 
   body {
-    @apply bg-ink-950 text-ink-50 transition-colors duration-300;
+    @apply bg-slate-50 text-slate-900 transition-colors duration-300;
     min-height: 100vh;
     background-image: var(--mesh);
     background-size: 40px 40px;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply text-ink-50 font-display tracking-tight;
+    @apply text-slate-900 font-display tracking-tight;
   }
 
   p {
-    @apply text-ink-400 leading-relaxed;
+    @apply text-slate-600 leading-relaxed;
   }
 
   .mono {
@@ -36,21 +38,21 @@
   }
 
   .focus-ring:focus {
-    @apply outline-none ring-2 ring-copper-600 ring-offset-2 ring-offset-ink-950;
+    @apply outline-none ring-2 ring-copper-600 ring-offset-2 ring-offset-slate-50;
   }
 }
 
 @layer components {
   .nav-item {
-    @apply px-4 py-2.5 rounded-lg text-sm font-semibold text-ink-400 hover:text-copper-500 hover:bg-ink-900/50 transition-all duration-200 cursor-pointer border border-transparent;
+    @apply px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-copper-600 hover:bg-slate-200 transition-all duration-200 cursor-pointer border border-transparent;
   }
 
   .nav-item.active {
-    @apply bg-copper-900/20 text-copper-400 border-copper-600 shadow-[0_0_0_1px_rgba(180,83,9,0.2)];
+    @apply bg-copper-900/10 text-copper-600 border-copper-200 shadow-[0_0_0_1px_rgba(180,83,9,0.2)];
   }
 
   .kpi-card {
-    @apply bg-ink-900 rounded-xl p-6 border-2 border-ink-800 shadow-brutal hover:shadow-brutal-copper transition-shadow duration-200;
+    @apply bg-white rounded-xl p-6 border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] hover:shadow-[4px_4px_0px_0px_rgba(180,83,9,0.2)] transition-shadow duration-200;
   }
 
   .kpi-card.copper {
@@ -62,11 +64,11 @@
   }
 
   .kpi-label {
-    @apply text-xs font-semibold text-ink-400 uppercase tracking-wider mb-1;
+    @apply text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1;
   }
 
   .kpi-value {
-    @apply text-3xl font-mono font-bold text-ink-50 tabular-nums mt-1;
+    @apply text-3xl font-mono font-bold text-slate-900 tabular-nums mt-1;
   }
 
   .kpi-delta {
@@ -74,11 +76,11 @@
   }
 
   .kpi-delta.positive {
-    @apply text-copper-400;
+    @apply text-copper-600;
   }
 
   .kpi-delta.negative {
-    @apply text-ink-400;
+    @apply text-slate-500;
   }
 
   .chart-container {
@@ -86,39 +88,39 @@
   }
 
   .chart-card {
-    @apply bg-ink-900 rounded-xl p-6 border-2 border-ink-800 shadow-brutal;
+    @apply bg-white rounded-xl p-6 border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)];
   }
 
   .data-table {
-    @apply w-full text-left border-collapse border-ink-800 rounded-xl overflow-hidden shadow-brutal bg-ink-900;
+    @apply w-full text-left border-collapse border-slate-200 rounded-xl overflow-hidden shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] bg-white;
   }
 
   .data-table th {
-    @apply bg-ink-800 px-6 py-4 text-xs font-semibold text-ink-300 uppercase tracking-wider border-b border-ink-700;
+    @apply bg-slate-50 px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200;
   }
 
   .data-table td {
-    @apply px-6 py-4 text-sm text-ink-300 border-b border-ink-800;
+    @apply px-6 py-4 text-sm text-slate-600 border-b border-slate-200;
   }
 
   .data-table tbody tr:hover td {
-    @apply bg-ink-800/50;
+    @apply bg-slate-50/50;
   }
 
   .filter-select {
-    @apply w-full px-4 py-2.5 bg-ink-800 border border-ink-700 rounded-lg text-sm text-ink-200 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:border-transparent transition-all duration-200 cursor-pointer appearance-none;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a8a29e'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/path%3e%3c/svg%3e");
+    @apply w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:border-transparent transition-all duration-200 cursor-pointer appearance-none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3e%3c/path%3e%3c/svg%3e");
     background-position: right 1rem center;
     background-size: 1rem 1rem;
     background-repeat: no-repeat;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 bg-copper-600 text-white text-sm font-semibold rounded-lg hover:bg-copper-500 hover:shadow-[0_0_0_4px_rgba(180,83,9,0.3)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:ring-offset-2 focus:ring-offset-ink-950 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center px-6 py-3 bg-copper-600 text-white text-sm font-semibold rounded-lg hover:bg-copper-500 hover:shadow-[0_0_0_4px_rgba(180,83,9,0.3)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:ring-offset-2 focus:ring-offset-slate-50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 bg-ink-800 text-ink-200 text-sm font-semibold rounded-lg hover:bg-ink-700 hover:shadow-[0_0_0_4px_rgba(255,255,255,0.05)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ink-600 focus:ring-offset-2 focus:ring-offset-ink-950 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center px-6 py-3 bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-300 hover:shadow-[0_0_0_4px_rgba(0,0,0,0.05)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .page-header {
@@ -126,11 +128,11 @@
   }
 
   .page-title {
-    @apply text-5xl font-display font-bold text-ink-50 mb-1 tracking-tighter;
+    @apply text-5xl font-display font-bold text-slate-900 mb-1 tracking-tighter;
   }
 
   .page-subtitle {
-    @apply text-ink-400 text-lg max-w-2xl;
+    @apply text-slate-600 text-lg max-w-2xl;
   }
 
   .section {
@@ -138,28 +140,28 @@
   }
 
   .section-title {
-    @apply text-2xl font-display font-bold text-ink-50 mb-6 flex items-center gap-3;
+    @apply text-2xl font-display font-bold text-slate-900 mb-6 flex items-center gap-3;
   }
 
   .card {
-    @apply bg-ink-900 rounded-xl p-6 border-2 border-ink-800 shadow-brutal;
+    @apply bg-white rounded-xl p-6 border border-slate-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)];
   }
 
   .card-overlap {
-    @apply bg-ink-900 rounded-xl p-6 border-2 border-ink-800 shadow-brutal-copper -mt-6 ml-6;
+    @apply bg-white rounded-xl p-6 border border-slate-200 shadow-[2px_2px_0px_0px_rgba(180,83,9,0.2)] -mt-6 ml-6;
   }
 
   .breadcrumb {
-    @apply flex items-center gap-2 text-xs text-ink-500 mb-4;
+    @apply flex items-center gap-2 text-xs text-slate-500 mb-4;
   }
 
   .breadcrumb a {
-    @apply hover:text-copper-500 transition-colors;
+    @apply hover:text-copper-600 transition-colors;
     text-decoration: none;
   }
 
   .input-field {
-    @apply w-full px-4 py-2.5 bg-ink-800 border border-ink-700 rounded-lg text-sm text-ink-200 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:border-transparent transition-all duration-200;
+    @apply w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-copper-600 focus:border-transparent transition-all duration-200;
   }
 
   .alert {
@@ -167,19 +169,19 @@
   }
 
   .alert.info {
-    @apply bg-copper-900/20 border-copper-600 text-copper-200;
+    @apply bg-copper-50 border-copper-200 text-copper-800;
   }
 
   .alert.success {
-    @apply bg-emerald-900/20 border-emerald-600 text-emerald-200;
+    @apply bg-emerald-50 border-emerald-200 text-emerald-800;
   }
 
   .alert.warning {
-    @apply bg-amber-900/20 border-amber-600 text-amber-200;
+    @apply bg-amber-50 border-amber-200 text-amber-800;
   }
 
   .alert.danger {
-    @apply bg-rose-900/20 border-rose-600 text-rose-200;
+    @apply bg-rose-50 border-rose-200 text-rose-800;
   }
 
   .badge {
@@ -187,11 +189,11 @@
   }
 
   .badge.copper {
-    @apply bg-copper-900/30 text-copper-300 border-copper-600/50;
+    @apply bg-copper-50 text-copper-800 border-copper-200;
   }
 
   .badge.amber {
-    @apply bg-amber-900/30 text-amber-300 border-amber-600/50;
+    @apply bg-amber-50 text-amber-800 border-amber-200;
   }
 
   .stat-badge {
@@ -205,7 +207,7 @@
   }
 
   .glass-panel {
-    @apply backdrop-blur-md bg-ink-900/80 border border-ink-700/50;
+    @apply backdrop-blur-md bg-white/80 border border-white/50;
   }
 
   .grid-responsive {

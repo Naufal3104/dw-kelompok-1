@@ -98,72 +98,23 @@ window.DW.initTheme = function() {
 };
 
 window.DW.setupNavigation = function() {
-  var olapIndex = (window.DW.OLAP_BASE || '') + 'index.jsp';
-  document.querySelectorAll('[data-page]').forEach(function(btn) {
+  document.querySelectorAll('.nav-item[data-page]').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
       var page = btn.getAttribute('data-page');
       if (page === 'dashboard') window.location.href = 'index.html';
       else if (page === 'analysis') window.location.href = 'analysis.html';
-      else if (page === 'olap') window.location.href = olapIndex;
+      else if (page === 'olap') window.location.href = 'index.html#olap';
     });
   });
-  var linkOlap = document.getElementById('link-olap');
-  if (linkOlap) linkOlap.href = olapIndex;
 
   document.querySelectorAll('.nav-item').forEach(function(btn) {
     btn.classList.remove('active');
   });
   var currentPage = document.body.getAttribute('data-page') || 'dashboard';
-  var activeBtn = document.querySelector('[data-page="' + currentPage + '"]');
+  var activeBtn = document.querySelector('.nav-item[data-page="' + currentPage + '"]');
   if (activeBtn) activeBtn.classList.add('active');
-};
-
-// ---------- Pemanggil API, format angka, pesan error ----------
-window.DW.fetchAPI = function(params) {
-  var qs = new URLSearchParams(params).toString();
-  var url = window.DW.API_BASE + '?' + qs;
-  return fetch(url).then(function(res) {
-    if (!res.ok) {
-      return res.json().catch(function() { return {}; }).then(function(body) {
-        throw new Error(body.error || ('Request gagal (' + res.status + ')'));
-      });
-    }
-    return res.json();
-  });
-};
-
-window.DW.fmtUang = function(v) {
-  if (v === null || v === undefined) return '-';
-  var abs = Math.abs(v);
-  var sign = v < 0 ? '-' : '';
-  if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
-  if (abs >= 1e3) return sign + '$' + (abs / 1e3).toFixed(1) + 'K';
-  return sign + '$' + abs.toFixed(0);
-};
-
-window.DW.fmtAngka = function(v) {
-  if (v === null || v === undefined) return '-';
-  return Math.round(v).toLocaleString('id-ID');
-};
-
-window.DW.fmtPersen = function(v, digit) {
-  if (v === null || v === undefined) return '-';
-  return v.toFixed(digit === undefined ? 1 : digit).replace('.', ',') + '%';
-};
-
-window.DW.tampilkanError = function(msg) {
-  var box = document.getElementById('alert-container');
-  if (!box) return;
-  box.innerHTML = '<div class="p-4 rounded-lg border border-red-700 bg-red-900/30 text-red-200 font-mono text-sm">' +
-    'Gagal memuat data: ' + (msg || 'kesalahan tidak diketahui') +
-    '. Pastikan backend api.php berjalan dan database dapat diakses.</div>';
-};
-
-window.DW.bersihkanError = function() {
-  var box = document.getElementById('alert-container');
-  if (box) box.innerHTML = '';
 };
 
 window.DW.debounce = function(fn, delay) {
@@ -185,8 +136,22 @@ window.DW.throttle = function(fn, limit) {
   };
 };
 
-// window.DW.api(endpoint, params) -> alias ke fetchAPI, dipakai analysis.js
-// (analysis.js memanggil window.DW.api(endpoint, params), bukan fetchAPI({q, ...})).
+// window.DW.api(endpoint, params) -> fetch ke api/api.php, return JSON
 window.DW.api = function(endpoint, params) {
-  return window.DW.fetchAPI(Object.assign({ q: endpoint }, params || {}));
+  var qs = [];
+  if (params) {
+    Object.keys(params).forEach(function(k) {
+      var v = params[k];
+      if (v !== null && v !== undefined && v !== '') {
+        qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+      }
+    });
+  }
+  var url = 'api/api.php?q=' + encodeURIComponent(endpoint);
+  if (qs.length) url += '&' + qs.join('&');
+  return fetch(url)
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
 };
