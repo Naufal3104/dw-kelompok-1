@@ -295,6 +295,92 @@ function reseller(PDO $db, ?int $tahun, ?string $kategori, ?string $negara, ?int
     return $out;
 }
 
+// =====================================================================
+//  5 Pertanyaan Bisnis (docs/piagam-proyek.md) — bebas dari Filter Global
+// =====================================================================
+function p1_kuartal(PDO $db): array {
+    return angka(ambil($db, "SELECT t.tahun, t.kuartal, p.kategori,
+        SUM(f.nilai_penjualan) AS nilai
+        " . DARI . "
+        WHERE f.tanggal_pesan_key <> -1
+        GROUP BY t.tahun, t.kuartal, p.kategori
+        ORDER BY t.tahun, t.kuartal, p.kategori", []), ['tahun', 'kuartal', 'nilai']);
+}
+
+function p2_reseller_tahun(PDO $db): array {
+    return angka(ambil($db, "WITH r AS (
+            SELECT t.tahun, d.reseller_id, d.nama_reseller,
+                   SUM(f.nilai_penjualan) AS nilai_penjualan,
+                   SUM(f.jumlah_unit) AS jumlah_unit,
+                   ROW_NUMBER() OVER (PARTITION BY t.tahun ORDER BY SUM(f.nilai_penjualan) DESC) AS peringkat
+            FROM fact_penjualan_reseller f
+            JOIN dim_reseller d ON d.reseller_key = f.reseller_key
+            JOIN dim_tanggal t ON t.tanggal_key = f.tanggal_pesan_key
+            WHERE f.tanggal_pesan_key <> -1 AND f.reseller_key <> -1
+            GROUP BY t.tahun, d.reseller_id, d.nama_reseller
+        )
+        SELECT tahun, peringkat, nama_reseller, nilai_penjualan, jumlah_unit
+        FROM r
+        WHERE peringkat <= 5
+        ORDER BY tahun, peringkat", []), ['tahun', 'peringkat', 'nilai_penjualan', 'jumlah_unit']);
+}
+
+function p3_sales_12bln(PDO $db): array {
+    return angka(ambil($db, "WITH bulan_data AS (
+            SELECT DISTINCT t.tahun, t.bulan
+            FROM fact_penjualan_reseller f
+            JOIN dim_tanggal t ON t.tanggal_key = f.tanggal_pesan_key
+            WHERE f.tanggal_pesan_key <> -1
+        ),
+        bulan12 AS (
+            SELECT tahun, bulan FROM bulan_data
+            ORDER BY tahun DESC, bulan DESC
+            LIMIT 12
+        )
+        SELECT s.nama_lengkap, w.nama_wilayah,
+               SUM(f.nilai_penjualan) AS nilai_penjualan,
+               COUNT(DISTINCT f.sales_order_id) AS jumlah_pesanan
+        FROM fact_penjualan_reseller f
+        JOIN dim_tanggal t ON t.tanggal_key = f.tanggal_pesan_key
+        JOIN bulan12 b ON b.tahun = t.tahun AND b.bulan = t.bulan
+        JOIN dim_sales_person s ON s.sales_person_key = f.sales_person_key
+        JOIN dim_wilayah w ON w.wilayah_key = f.wilayah_key
+        WHERE f.tanggal_pesan_key <> -1
+        GROUP BY s.sales_person_id, s.nama_lengkap, w.wilayah_id, w.nama_wilayah
+        ORDER BY nilai_penjualan DESC", []), ['nilai_penjualan', 'jumlah_pesanan']);
+}
+
+function p4_promosi(PDO $db): array {
+    return angka(ambil($db, "SELECT pr.deskripsi, pr.jenis, pr.persentase_diskon,
+        SUM(f.nilai_penjualan) AS nilai_penjualan,
+        SUM(f.jumlah_unit) AS jumlah_unit,
+        COUNT(DISTINCT f.sales_order_id) AS jumlah_pesanan,
+        (SUM(f.harga_jual_standar) - SUM(f.nilai_penjualan))
+          / NULLIF(SUM(f.harga_jual_standar), 0) AS selisih_harga_reseller
+        FROM fact_penjualan_reseller f
+        JOIN dim_promosi pr ON pr.promosi_key = f.promosi_key
+        WHERE f.tanggal_pesan_key <> -1
+        GROUP BY pr.promosi_id, pr.deskripsi, pr.jenis, pr.persentase_diskon
+        ORDER BY nilai_penjualan DESC", []), ['persentase_diskon', 'nilai_penjualan', 'jumlah_unit', 'jumlah_pesanan', 'selisih_harga_reseller']);
+}
+
+function p5_tren_yoy(PDO $db): array {
+    return angka(ambil($db, "WITH bln AS (
+            SELECT t.tahun, t.bulan, t.nama_bulan, SUM(f.nilai_penjualan) AS nilai
+            FROM fact_penjualan_reseller f
+            JOIN dim_tanggal t ON t.tanggal_key = f.tanggal_pesan_key
+            WHERE f.tanggal_pesan_key <> -1
+            GROUP BY t.tahun, t.bulan, t.nama_bulan
+        )
+        SELECT a.tahun, a.bulan, a.nama_bulan,
+               a.nilai AS nilai_penjualan,
+               b.nilai AS penjualan_tahun_lalu,
+               a.nilai / NULLIF(b.nilai, 0) - 1 AS pertumbuhan
+        FROM bln a
+        LEFT JOIN bln b ON b.tahun = a.tahun - 1 AND b.bulan = a.bulan
+        ORDER BY a.tahun, a.bulan", []), ['tahun', 'bulan', 'nilai_penjualan', 'penjualan_tahun_lalu', 'pertumbuhan']);
+}
+
 // ====== Router ======
 $q = $_GET['q'] ?? '';
 switch ($q) {
@@ -356,8 +442,28 @@ switch ($q) {
             ORDER BY nilai DESC", $p), ['nilai']);
         break;
 
-    case 'reseller':  // P5: profitabilitas reseller
+    case 'reseller':  // Profitabilitas reseller (diagram tambahan)
         $out = reseller($db, $tahun, $kategori, $negara, $kuartal);
+        break;
+
+    case 'p1_kuartal':
+        $out = p1_kuartal($db);
+        break;
+
+    case 'p2_reseller_tahun':
+        $out = p2_reseller_tahun($db);
+        break;
+
+    case 'p3_sales_12bln':
+        $out = p3_sales_12bln($db);
+        break;
+
+    case 'p4_promosi':
+        $out = p4_promosi($db);
+        break;
+
+    case 'p5_tren_yoy':
+        $out = p5_tren_yoy($db);
         break;
 
     case 'analisis':

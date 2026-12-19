@@ -297,18 +297,52 @@ var muat = function() {
     var k = (A.kualitas || {});
     var list = document.getElementById('data-quality-list');
     if (list) {
-      list.innerHTML = [
-        { t: 'Baris fakta total', v: fmtBil(k.baris), v2: fmtUsd(k.nilai) },
-        { t: 'Tanggal tidak diketahui', v: fmtBil(k.tgl_baris), v2: fmtUsd(k.tgl_nilai) },
-        { t: 'Produk tidak diketahui', v: fmtBil(k.produk_baris), v2: fmtUsd(k.produk_nilai) },
-        { t: 'Wilayah tidak diketahui', v: fmtBil(k.wilayah_baris), v2: fmtUsd(k.wilayah_nilai) },
-        { t: 'Produk berlebih versi (SCD2)', v: fmtBil(k.produk_berversi), v2: '–' }
-      ].map(function(item) {
-        return '<div class="quality-row ' + (item.v2 === '–' ? 'info' : '') + '">' +
-          '<div class="quality-icon">' + (item.v2 === '–' ? 'i' : '!') + '</div>' +
-          '<div><strong>' + esc(item.t) + '</strong><br>' +
-          '<span class="font-mono text-sm">' + esc(item.v) + '</span>' +
-          (item.v2 !== '–' ? ' · <span class="font-mono text-sm">' + esc(item.v2) + '</span>' : '') +
+      var tglN = Number(k.tgl_baris || 0);
+      var prodN = Number(k.produk_baris || 0);
+      var wilN = Number(k.wilayah_baris || 0);
+      var items = [
+        {
+          kind: 'info',
+          icon: '✓',
+          title: 'Total Baris Fakta (fact_penjualan_reseller)',
+          desc: fmtBil(k.baris) + ' baris detail transaksi dengan total nilai penjualan ' + fmtUsd(k.nilai) + '.'
+        },
+        {
+          kind: tglN > 0 ? 'warn' : 'info',
+          icon: tglN > 0 ? '!' : '✓',
+          title: 'Tanggal Pesan Tidak Diketahui (tanggal_pesan_key = -1)',
+          desc: tglN > 0
+            ? fmtBil(tglN) + ' baris transaksi (' + fmtUsd(k.tgl_nilai) + ') tidak memiliki tanggal pesan dan dikecualikan dari Dashboard & Analysis.'
+            : '0 baris ($0) — seluruh transaksi memiliki tanggal pesan yang valid.'
+        },
+        {
+          kind: prodN > 0 ? 'warn' : 'info',
+          icon: prodN > 0 ? '!' : '✓',
+          title: 'Produk Tidak Diketahui (produk_key = -1)',
+          desc: prodN > 0
+            ? fmtBil(prodN) + ' baris transaksi (' + fmtUsd(k.produk_nilai) + ') tidak terpetakan ke dim_produk saat ETL sehingga marginnya tidak dapat dihitung.'
+            : '0 baris ($0) — seluruh baris transaksi berhasil dipetakan ke dimensi produk.'
+        },
+        {
+          kind: wilN > 0 ? 'warn' : 'info',
+          icon: wilN > 0 ? '!' : '✓',
+          title: 'Wilayah Tidak Diketahui (wilayah_key = -1)',
+          desc: wilN > 0
+            ? fmtBil(wilN) + ' baris transaksi (' + fmtUsd(k.wilayah_nilai) + ') tidak memiliki wilayah pelanggan dan tidak masuk analisis per negara.'
+            : '0 baris ($0) — seluruh transaksi memiliki pemetaan wilayah dan negara yang valid.'
+        },
+        {
+          kind: 'info',
+          icon: 'i',
+          title: 'Riwayat Biaya & Harga Produk (SCD Tipe 2)',
+          desc: fmtBil(k.produk_berversi) + ' produk memiliki lebih dari satu versi biaya/harga standar historis. Margin dihitung memakai biaya yang berlaku pada saat OrderDate, bukan biaya terbaru.'
+        }
+      ];
+      list.innerHTML = items.map(function(item) {
+        return '<div class="quality-row ' + item.kind + '">' +
+          '<div class="quality-icon">' + item.icon + '</div>' +
+          '<div><strong class="text-sm text-slate-900">' + esc(item.title) + '</strong>' +
+          '<p class="text-sm text-slate-500 mt-1">' + esc(item.desc) + '</p>' +
           '</div></div>';
       }).join('');
     }
