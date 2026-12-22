@@ -1,0 +1,19 @@
+# Kredensial database — JANGAN di-commit
+dashboard/api/config.php
+
+# File query OLAP yang berisi password database
+olap/WEB-INF/queries/*.jsp
+olap/koneksi.properties
+
+# File sistem
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Log files
+*.log

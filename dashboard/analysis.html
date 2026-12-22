@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/output.css?v=3">
+  <link rel="stylesheet" href="assets/output.css?v=4">
   <script src="assets/lib/chart.umd.min.js?v=2"></script>
   <style>
     /* Styling khusus laman Analysis — Light Mode (Editorial Industrial) */
@@ -65,7 +65,7 @@
       gap: 0.5rem;
       margin-bottom: 1.25rem;
       padding: 0.625rem 0.875rem;
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 0.5rem;
       font-size: 0.75rem;
@@ -189,8 +189,8 @@
       border-color: #fde68a;
     }
     .quality-row.info {
-      background: #fdf2e9;
-      border-color: #f7d5b4;
+      background: #ffffff;
+      border-color: #e2e8f0;
     }
     .quality-icon {
       width: 2rem;
@@ -467,7 +467,7 @@
             <li>
               <strong>Profitabilitas Reseller Tinggi:</strong> Secara keseluruhan, reseller menikmati margin rata-rata
               <b data-v="ringkasan.margin_reseller" data-f="pct"></b> terhadap harga katalog standar, sementara diskon promosi
-              terbesar berasal dari skema <b data-v="promosi.0.jenis" data-f="teks"></b>.
+              terbesar berasal dari skema <b data-v="d.promo_diskon_terbesar.jenis" data-f="teks"></b>.
             </li>
           </ol>
         </div>
@@ -908,6 +908,6 @@
   </main>
 
   <script src="assets/utils.js?v=3"></script>
-  <script src="assets/analysis.js?v=1"></script>
+  <script src="assets/analysis.js?v=3"></script>
 </body>
 </html>

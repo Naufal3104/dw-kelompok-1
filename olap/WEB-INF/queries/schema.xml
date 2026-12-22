@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  schema.xml | Mondrian 3.14 (Pentaho Schema Workbench 3.14)
+  Kelompok 1 - Penjualan Reseller
+  Desain   : docs/desain-cube.md
+  Database : db_warehouse (tabel dari sql/ddl.sql dan sql/dim_tanggal_mysql.sql)
+  Nama tabel dan kolom ditulis huruf kecil, sama dengan ddl.sql.
+-->
+<Schema name="DW Kelompok 1">
+
+  <!-- Dimensi bersama: didefinisikan sekali di tingkat Schema,
+       lalu dipakai cube lewat DimensionUsage (conformed dimension). -->
+  <Dimension name="Waktu" type="TimeDimension">
+    <!-- Hierarki 1: Kalender -->
+    <Hierarchy hasAll="true" allMemberName="Semua Waktu" primaryKey="tanggal_key">
+      <Table name="dim_tanggal"/>
+      <Level name="Tahun" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears"/>
+      <Level name="Semester" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYears">
+        <NameExpression>
+          <SQL dialect="generic">CONCAT('S', semester)</SQL>
+        </NameExpression>
+      </Level>
+      <Level name="Kuartal" column="kuartal" type="Numeric" uniqueMembers="false" levelType="TimeQuarters">
+        <NameExpression>
+          <SQL dialect="generic">CONCAT('Q', kuartal)</SQL>
+        </NameExpression>
+      </Level>
+      <Level name="Bulan" column="bulan" nameColumn="nama_bulan" ordinalColumn="bulan"
+             type="Numeric" uniqueMembers="false" levelType="TimeMonths"/>
+      <Level name="Tanggal" column="tanggal_dalam_bulan" type="Numeric" uniqueMembers="false" levelType="TimeDays">
+        <Property name="Tanggal Lengkap" column="tanggal"/>
+        <Property name="Hari dalam Minggu" column="hari_dalam_minggu" type="Numeric"/>
+        <Property name="Nama Hari" column="nama_hari"/>
+        <Property name="Akhir Pekan" column="is_akhir_pekan" type="Boolean"/>
+      </Level>
+    </Hierarchy>
+    <!-- Hierarki 2: Mingguan ISO. Catatan: tahun = tahun kalender, minggu = minggu ISO -->
+    <Hierarchy name="Mingguan" hasAll="true" allMemberName="Semua Minggu" primaryKey="tanggal_key">
+      <Table name="dim_tanggal"/>
+      <Level name="Tahun" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears"/>
+      <Level name="Minggu" column="minggu_dalam_tahun" type="Numeric" uniqueMembers="false" levelType="TimeWeeks"/>
+      <Level name="Tanggal" column="tanggal_dalam_bulan" type="Numeric" uniqueMembers="false" levelType="TimeDays">
+        <Property name="Tanggal Lengkap" column="tanggal"/>
+        <Property name="Nama Hari" column="nama_hari"/>
+      </Level>
+    </Hierarchy>
+  </Dimension>
+
+  <Cube name="Penjualan Reseller" defaultMeasure="Nilai Penjualan">
+    <Table name="fact_penjualan_reseller"/>
+
+    <!-- Satu dimensi tanggal, dua peran (role-playing): tanggal pesan dan tanggal kirim -->
+    <DimensionUsage name="Waktu" source="Waktu" foreignKey="tanggal_pesan_key"/>
+    <DimensionUsage name="Waktu Kirim" source="Waktu" foreignKey="tanggal_kirim_key"/>
+
+    <Dimension name="Produk" foreignKey="produk_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Produk" primaryKey="produk_key">
+        <Table name="dim_produk"/>
+        <Level name="Kategori" column="kategori" type="String" uniqueMembers="true"/>
+        <Level name="Subkategori" column="subkategori" type="String" uniqueMembers="true"/>
+        <!-- column = produk_id, bukan produk_key: versi SCD tipe 2 dari produk
+             yang sama digabung menjadi satu anggota di cube -->
+        <Level name="Produk" column="produk_id" nameColumn="nama_produk" type="Numeric" uniqueMembers="true">
+          <Property name="Nomor Produk" column="nomor_produk"/>
+          <Property name="Warna" column="warna"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Reseller" foreignKey="reseller_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Reseller" primaryKey="reseller_key">
+        <Table name="dim_reseller"/>
+        <Level name="Tipe Bisnis" column="tipe_bisnis" type="String" uniqueMembers="true"/>
+        <Level name="Reseller" column="reseller_id" nameColumn="nama_reseller" type="Numeric" uniqueMembers="true">
+          <Property name="Penjualan Tahunan" column="penjualan_tahunan" type="Numeric"/>
+          <Property name="Jumlah Karyawan" column="jumlah_karyawan" type="Numeric"/>
+          <Property name="Tahun Buka" column="tahun_buka" type="Numeric"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Sales Person" foreignKey="sales_person_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Sales Person" primaryKey="sales_person_key">
+        <Table name="dim_sales_person"/>
+        <Level name="Sales Person" column="sales_person_id" nameColumn="nama_lengkap" type="Numeric" uniqueMembers="true">
+          <Property name="Komisi Persen" column="komisi_persen" type="Numeric"/>
+          <Property name="Kuota Penjualan" column="kuota_penjualan" type="Numeric"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Wilayah" foreignKey="wilayah_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Wilayah" primaryKey="wilayah_key">
+        <Table name="dim_wilayah"/>
+        <Level name="Grup" column="grup" type="String" uniqueMembers="true"/>
+        <Level name="Negara" column="kode_negara" type="String" uniqueMembers="true"/>
+        <Level name="Wilayah" column="wilayah_id" nameColumn="nama_wilayah" type="Numeric" uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Promosi" foreignKey="promosi_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Promosi" primaryKey="promosi_key">
+        <Table name="dim_promosi"/>
+        <Level name="Kategori Promo" column="kategori" type="String" uniqueMembers="true"/>
+        <Level name="Promosi" column="promosi_id" nameColumn="deskripsi" type="Numeric" uniqueMembers="true">
+          <Property name="Persentase Diskon" column="persentase_diskon" type="Numeric"/>
+        </Level>
+      </Hierarchy>
+      <Hierarchy name="Jenis" hasAll="true" allMemberName="Semua Jenis" primaryKey="promosi_key">
+        <Table name="dim_promosi"/>
+        <Level name="Jenis Promo" column="jenis" type="String" uniqueMembers="true"/>
+        <Level name="Promosi" column="promosi_id" nameColumn="deskripsi" type="Numeric" uniqueMembers="true">
+          <Property name="Persentase Diskon" column="persentase_diskon" type="Numeric"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Metode Kirim" foreignKey="metode_kirim_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Metode Kirim" primaryKey="metode_kirim_key">
+        <Table name="dim_metode_kirim"/>
+        <Level name="Metode Kirim" column="metode_kirim_id" nameColumn="nama_metode" type="Numeric" uniqueMembers="true">
+          <Property name="Biaya Dasar" column="biaya_dasar" type="Numeric"/>
+          <Property name="Tarif" column="tarif" type="Numeric"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Mata Uang" foreignKey="mata_uang_key">
+      <Hierarchy hasAll="true" allMemberName="Semua Mata Uang" primaryKey="mata_uang_key">
+        <Table name="dim_mata_uang"/>
+        <Level name="Mata Uang" column="kode_tujuan" type="String" uniqueMembers="true">
+          <Property name="Kode Asal" column="kode_asal"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+    <!-- Measure: kolom fakta beserta cara agregasinya -->
+    <Measure name="Nilai Penjualan" column="nilai_penjualan" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Jumlah Unit" column="jumlah_unit" aggregator="sum" formatString="#,##0"/>
+    <Measure name="Harga Satuan" column="harga_satuan" aggregator="avg" formatString="#,##0.00"/>
+    <Measure name="Biaya Standar Produk" column="biaya_standar_produk" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Harga Jual Standar" column="harga_jual_standar" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Laba Kotor Reseller" column="laba_kotor_reseller" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Laba Kotor Perusahaan" column="laba_kotor_perusahaan" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Jumlah Pesanan" column="sales_order_id" aggregator="distinct-count" formatString="#,##0"/>
+
+    <!-- Calculated member: dihitung saat query dari measure lain.
+         IIf mencegah pembagian dengan nol (misalnya pada baris key -1). -->
+    <CalculatedMember name="Margin Reseller %" dimension="Measures"
+        formula="IIf([Measures].[Harga Jual Standar] = 0, NULL, [Measures].[Laba Kotor Reseller] / [Measures].[Harga Jual Standar])">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="0.00%"/>
+    </CalculatedMember>
+    <CalculatedMember name="Margin Perusahaan %" dimension="Measures"
+        formula="IIf([Measures].[Nilai Penjualan] = 0, NULL, [Measures].[Laba Kotor Perusahaan] / [Measures].[Nilai Penjualan])">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="0.00%"/>
+    </CalculatedMember>
+    <CalculatedMember name="Selisih Harga Reseller %" dimension="Measures"
+        formula="IIf([Measures].[Harga Jual Standar] = 0, NULL, ([Measures].[Harga Jual Standar] - [Measures].[Nilai Penjualan]) / [Measures].[Harga Jual Standar])">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="0.00%"/>
+    </CalculatedMember>
+    <CalculatedMember name="Rata-rata Nilai Order" dimension="Measures"
+        formula="IIf([Measures].[Jumlah Pesanan] = 0, NULL, [Measures].[Nilai Penjualan] / [Measures].[Jumlah Pesanan])">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
+    </CalculatedMember>
+  </Cube>
+
+</Schema>

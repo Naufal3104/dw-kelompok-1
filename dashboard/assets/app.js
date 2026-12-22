@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   muatTahun().then(renderAll);
+  loadPertanyaanBisnis();
 });
 
 function renderAll() {
@@ -113,34 +114,44 @@ function renderAll() {
     kuartal: filterState.kuartal || null,
   };
 
-  // KPI, tren, produk_top, kategori, negara, reseller — parallel
+  // Hanya KPI & Diagram Tambahan yang dipengaruhi Filter Global
   Promise.all([
     window.DW.api('kpi', params),
-    window.DW.api('tren', params),
     window.DW.api('produk_top', params),
     window.DW.api('kategori', params),
     window.DW.api('negara', { tahun: params.tahun, kategori: params.kategori, kuartal: params.kuartal }),
     window.DW.api('reseller', params),
   ]).then(function (results) {
-    var kpi = results[0];
-    var tren = results[1];
-    var top = results[2];
-    var kategori = results[3];
-    var negara = results[4];
-    var reseller = results[5];
-
-    renderKPIs(kpi);
-    renderTren(tren);
-    renderTop(top);
-    renderNegara(negara);
-    renderKategori(kategori);
-    renderProfitReseller(reseller);
+    renderKPIs(results[0]);
+    renderTop(results[1]);
+    renderKategori(results[2]);
+    renderNegara(results[3]);
+    renderProfitReseller(results[4]);
   }).catch(function (err) {
     console.error('Gagal render dashboard:', err);
     var alertEl = document.getElementById('alert-container');
     if (alertEl) {
-      alertEl.innerHTML = '<div class="alert alert-danger" role="alert">Gagal memuat data dari backend: ' + escapeHtml(err.message) + '</div>';
+      alertEl.innerHTML = '<div class="alert danger" role="alert">Gagal memuat data dari backend: ' + escapeHtml(err.message) + '</div>';
     }
+  });
+}
+
+// ---------- 5 Pertanyaan Bisnis (Tetap, tidak terpengaruh Filter Global) ----------
+function loadPertanyaanBisnis() {
+  Promise.all([
+    window.DW.api('p1_kuartal'),
+    window.DW.api('p2_reseller_tahun'),
+    window.DW.api('p3_sales_12bln'),
+    window.DW.api('p4_promosi'),
+    window.DW.api('p5_tren_yoy'),
+  ]).then(function (results) {
+    renderP1Kuartal(results[0]);
+    renderP2ResellerTahun(results[1]);
+    renderP3Sales(results[2]);
+    renderP4Promosi(results[3]);
+    renderP5TrenYoY(results[4]);
+  }).catch(function (err) {
+    console.error('Gagal memuat 5 pertanyaan bisnis:', err);
   });
 }
 
@@ -208,81 +219,7 @@ function setKpiDelta(elId, kini, lalu, isPoint) {
   el.innerHTML = '<span class="font-mono">' + prefix + d.toFixed(1).replace('.', ',') + unit + 'vs tahun lalu</span>';
 }
 
-function renderTren(tren) {
-  var ctx = document.getElementById('chart-tren');
-  if (!ctx) return;
-
-  var monthIndices = filterState.kuartal
-    ? (filterState.kuartal === 'Q1' ? [0, 1, 2] : filterState.kuartal === 'Q2' ? [3, 4, 5] : filterState.kuartal === 'Q3' ? [6, 7, 8] : [9, 10, 11])
-    : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-
-  // Jika 2014 dipilih, data hanya sampai Mei (index 0..4)
-  if (filterState.tahun === '2014') {
-    monthIndices = monthIndices.filter(function (idx) { return idx <= 4; });
-  } else if (filterState.tahun === '2011') {
-    monthIndices = monthIndices.filter(function (idx) { return idx >= 4; });
-  }
-
-  var labels = monthIndices.map(function (idx) { return BULAN_NAMES[idx]; });
-  var kats = filterState.kategori ? [filterState.kategori] : ['Bikes', 'Components', 'Clothing', 'Accessories'];
-
-  // Kelompokkan data tren per kategori
-  var byKat = {};
-  (tren || []).forEach(function (r) {
-    if (!byKat[r.kategori]) byKat[r.kategori] = {};
-    byKat[r.kategori][r.bulan] = r.nilai;
-  });
-
-  var allKats = ['Bikes', 'Components', 'Clothing', 'Accessories'];
-  var datasets = kats.map(function (k, i) {
-    return {
-      label: k,
-      borderColor: window.DW.COLORS[i % window.DW.COLORS.length],
-      backgroundColor: window.DW.COLORS[i % window.DW.COLORS.length] + '18',
-      borderWidth: 2.5,
-      pointRadius: 3,
-      pointHoverRadius: 6,
-      tension: 0.3,
-      fill: kats.length === 1,
-      data: monthIndices.map(function (mIdx) {
-        var v = byKat[k] && byKat[k][mIdx + 1] != null ? byKat[k][mIdx + 1] : 0;
-        return v;
-      }),
-    };
-  });
-
-  window.DW.createChart(ctx, {
-    type: 'line',
-    data: { labels: labels, datasets: datasets },
-    options: {
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { usePointStyle: true, pointStyle: 'circle', padding: 20, font: { size: 12, family: '"Plus Jakarta Sans"', weight: '600' }, color: '#64748b' },
-        },
-        tooltip: {
-          callbacks: {
-            label: function (c) {
-              return c.dataset.label + ': $' + Math.round(c.parsed.y).toLocaleString('id-ID');
-            },
-          },
-        },
-      },
-      scales: {
-        x: { grid: { display: false, drawBorder: false }, ticks: { font: { size: 11, family: '"JetBrains Mono"' }, color: '#64748b' } },
-        y: {
-          beginAtZero: true,
-          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
-          ticks: {
-            font: { size: 11, family: '"JetBrains Mono"' },
-            color: '#64748b',
-            callback: function (v) { return fmtCompactUSD(v); },
-          },
-        },
-      },
-    },
-  });
-}
+// renderTren dipindahkan ke renderP5TrenYoY (Bagian 5 Pertanyaan Bisnis)
 
 function renderTop(top) {
   var ctx = document.getElementById('chart-top');
@@ -493,4 +430,337 @@ function exportFilteredCSV() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// ---------- Render 5 Pertanyaan Bisnis (P1–P5 dari docs/piagam-proyek.md) ----------
+
+function renderP1Kuartal(rows) {
+  var ctx = document.getElementById('chart-p1-kuartal');
+  if (!ctx) return;
+
+  var list = rows || [];
+  var kuartalKeys = [];
+  var seenQ = {};
+  list.forEach(function (r) {
+    var key = r.tahun + ' Q' + r.kuartal;
+    if (!seenQ[key]) {
+      seenQ[key] = true;
+      kuartalKeys.push(key);
+    }
+  });
+
+  var kats = ['Bikes', 'Components', 'Clothing', 'Accessories'];
+  var datasets = kats.map(function (kat, i) {
+    return {
+      label: kat,
+      backgroundColor: window.DW.COLORS[i % window.DW.COLORS.length],
+      borderRadius: 4,
+      data: kuartalKeys.map(function (qk) {
+        var parts = qk.split(' Q');
+        var yr = Number(parts[0]);
+        var qn = Number(parts[1]);
+        var found = list.find(function (r) { return r.tahun === yr && r.kuartal === qn && r.kategori === kat; });
+        return found ? found.nilai : 0;
+      }),
+    };
+  });
+
+  window.DW.createChart(ctx, {
+    type: 'bar',
+    data: { labels: kuartalKeys, datasets: datasets },
+    options: {
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, pointStyle: 'circle', padding: 16, font: { size: 12, family: '"Plus Jakarta Sans"', weight: '600' }, color: '#64748b' },
+        },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              return c.dataset.label + ': $' + Math.round(c.parsed.y).toLocaleString('id-ID');
+            },
+          },
+        },
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false, drawBorder: false }, ticks: { font: { size: 10, family: '"JetBrains Mono"' }, color: '#64748b' } },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
+          ticks: {
+            font: { size: 10, family: '"JetBrains Mono"' },
+            color: '#64748b',
+            callback: function (v) { return fmtCompactUSD(v); },
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderP2ResellerTahun(rows) {
+  var list = rows || [];
+  var tbody = document.querySelector('#tabel-p2-reseller tbody');
+  if (tbody) {
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-slate-500" style="text-align:center;padding:1.5rem">Tidak ada data reseller.</td></tr>';
+    } else {
+      tbody.innerHTML = list.map(function (r) {
+        return '<tr>' +
+          '<td class="font-mono font-bold">' + r.tahun + '</td>' +
+          '<td class="font-mono text-slate-500">#' + r.peringkat + '</td>' +
+          '<td class="font-medium">' + escapeHtml(r.nama_reseller) + '</td>' +
+          '<td class="text-right font-mono">' + fmtCompactUSD(r.nilai_penjualan) + '</td>' +
+          '<td class="text-right font-mono">' + fmtBil(r.jumlah_unit) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+  }
+
+  var ctx = document.getElementById('chart-p2-reseller');
+  if (!ctx) return;
+
+  var years = [];
+  var seenY = {};
+  list.forEach(function (r) {
+    if (!seenY[r.tahun]) {
+      seenY[r.tahun] = true;
+      years.push(r.tahun);
+    }
+  });
+
+  var ranks = [1, 2, 3, 4, 5];
+  var datasets = ranks.map(function (rk, i) {
+    return {
+      label: 'Peringkat #' + rk,
+      backgroundColor: window.DW.COLORS[i % window.DW.COLORS.length],
+      borderRadius: 4,
+      data: years.map(function (yr) {
+        var found = list.find(function (r) { return r.tahun === yr && r.peringkat === rk; });
+        return found ? found.nilai_penjualan : 0;
+      }),
+      resellerNames: years.map(function (yr) {
+        var found = list.find(function (r) { return r.tahun === yr && r.peringkat === rk; });
+        return found ? found.nama_reseller + ' (' + fmtBil(found.jumlah_unit) + ' unit)' : '-';
+      }),
+    };
+  });
+
+  window.DW.createChart(ctx, {
+    type: 'bar',
+    data: { labels: years.map(String), datasets: datasets },
+    options: {
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, pointStyle: 'circle', padding: 14, font: { size: 11, family: '"Plus Jakarta Sans"', weight: '600' }, color: '#64748b' },
+        },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              var name = c.dataset.resellerNames[c.dataIndex] || '';
+              return '#' + (c.datasetIndex + 1) + ' ' + name + ': $' + Math.round(c.parsed.y).toLocaleString('id-ID');
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false, drawBorder: false }, ticks: { font: { size: 11, family: '"JetBrains Mono"' }, color: '#334155' } },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
+          ticks: {
+            font: { size: 10, family: '"JetBrains Mono"' },
+            color: '#64748b',
+            callback: function (v) { return fmtCompactUSD(v); },
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderP3Sales(rows) {
+  var ctx = document.getElementById('chart-p3-sales');
+  if (!ctx) return;
+
+  var list = (rows || []).slice(0, 15);
+  window.DW.createChart(ctx, {
+    type: 'bar',
+    data: {
+      labels: list.map(function (r) { return r.nama_lengkap + ' (' + r.nama_wilayah + ')'; }),
+      datasets: [{
+        label: 'Nilai Penjualan',
+        data: list.map(function (r) { return r.nilai_penjualan; }),
+        backgroundColor: window.DW.COLORS[0],
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              var item = list[c.dataIndex];
+              var pes = item ? fmtBil(item.jumlah_pesanan) + ' pesanan' : '';
+              return '$' + Math.round(c.parsed.x).toLocaleString('id-ID') + ' · ' + pes;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
+          ticks: {
+            font: { size: 10, family: '"JetBrains Mono"' },
+            color: '#64748b',
+            callback: function (v) { return fmtCompactUSD(v); },
+          },
+        },
+        y: {
+          grid: { display: false, drawBorder: false },
+          ticks: { font: { size: 11, family: '"Plus Jakarta Sans"' }, color: '#334155' },
+        },
+      },
+    },
+  });
+}
+
+function renderP4Promosi(rows) {
+  var list = rows || [];
+  var noDisc = list.find(function (r) { return r.deskripsi === 'No Discount' || r.persentase_diskon === 0; });
+  var infoEl = document.getElementById('p4-nodiscount-info');
+  if (infoEl) {
+    if (noDisc) {
+      infoEl.textContent = 'Pembanding Tanpa Diskon (' + noDisc.deskripsi + '): ' +
+        fmtCompactUSD(noDisc.nilai_penjualan) + ' · ' + fmtBil(noDisc.jumlah_unit) + ' unit · ' +
+        fmtBil(noDisc.jumlah_pesanan) + ' pesanan. Grafik di bawah menampilkan promosi berdiskon agar perbandingan terbaca jelas.';
+    } else {
+      infoEl.classList.add('hidden');
+    }
+  }
+
+  var ctx = document.getElementById('chart-p4-promosi');
+  if (!ctx) return;
+
+  var promos = list.filter(function (r) { return r !== noDisc; });
+  window.DW.createChart(ctx, {
+    type: 'bar',
+    data: {
+      labels: promos.map(function (r) { return r.deskripsi; }),
+      datasets: [{
+        label: 'Nilai Penjualan ($)',
+        data: promos.map(function (r) { return r.nilai_penjualan; }),
+        backgroundColor: window.DW.COLORS[1],
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              var item = promos[c.dataIndex];
+              var disc = item && item.persentase_diskon != null ? fmtPct(item.persentase_diskon) : '0%';
+              var unit = item ? fmtBil(item.jumlah_unit) + ' unit' : '';
+              return '$' + Math.round(c.parsed.x).toLocaleString('id-ID') + ' · Diskon ' + disc + ' · ' + unit;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
+          ticks: {
+            font: { size: 10, family: '"JetBrains Mono"' },
+            color: '#64748b',
+            callback: function (v) { return fmtCompactUSD(v); },
+          },
+        },
+        y: {
+          grid: { display: false, drawBorder: false },
+          ticks: { font: { size: 10, family: '"Plus Jakarta Sans"' }, color: '#334155' },
+        },
+      },
+    },
+  });
+}
+
+function renderP5TrenYoY(rows) {
+  var ctx = document.getElementById('chart-p5-tren-yoy');
+  if (!ctx) return;
+
+  var list = rows || [];
+  var years = [];
+  var seenY = {};
+  list.forEach(function (r) {
+    if (!seenY[r.tahun]) {
+      seenY[r.tahun] = true;
+      years.push(r.tahun);
+    }
+  });
+
+  var datasets = years.map(function (yr, i) {
+    var yearRows = list.filter(function (r) { return r.tahun === yr; });
+    return {
+      label: String(yr),
+      borderColor: window.DW.COLORS[i % window.DW.COLORS.length],
+      backgroundColor: window.DW.COLORS[i % window.DW.COLORS.length] + '18',
+      borderWidth: 2.5,
+      pointRadius: 3,
+      pointHoverRadius: 6,
+      tension: 0.25,
+      spanGaps: false,
+      data: BULAN_NAMES.map(function (_, idx) {
+        var found = yearRows.find(function (r) { return r.bulan === idx + 1; });
+        return found ? found.nilai_penjualan : null;
+      }),
+      yoyGrowth: BULAN_NAMES.map(function (_, idx) {
+        var found = yearRows.find(function (r) { return r.bulan === idx + 1; });
+        return found ? found.pertumbuhan : null;
+      }),
+    };
+  });
+
+  window.DW.createChart(ctx, {
+    type: 'line',
+    data: { labels: BULAN_NAMES, datasets: datasets },
+    options: {
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, pointStyle: 'circle', padding: 18, font: { size: 12, family: '"Plus Jakarta Sans"', weight: '600' }, color: '#64748b' },
+        },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              if (c.parsed.y == null) return c.dataset.label + ': Tidak ada data';
+              var g = c.dataset.yoyGrowth[c.dataIndex];
+              var gTxt = g != null ? ' (' + (g >= 0 ? '+' : '') + (g * 100).toFixed(1).replace('.', ',') + '% YoY)' : '';
+              return c.dataset.label + ': $' + Math.round(c.parsed.y).toLocaleString('id-ID') + gTxt;
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false, drawBorder: false }, ticks: { font: { size: 11, family: '"JetBrains Mono"' }, color: '#64748b' } },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(148, 163, 184, 0.15)', drawBorder: false },
+          ticks: {
+            font: { size: 11, family: '"JetBrains Mono"' },
+            color: '#64748b',
+            callback: function (v) { return fmtCompactUSD(v); },
+          },
+        },
+      },
+    },
+  });
 }
