@@ -1,134 +1,90 @@
 #!/usr/bin/env python3
 """
-buat_query.py | Generator file JSP untuk query OLAP dari queries.json.
+buat_query.py | Membuat file query OLAP dari satu daftar (queries.json).
 
-Penggunaan:
+Hasil:
+  WEB-INF/queries/<id>.jsp   satu file per query (berisi kata sandi, masuk .gitignore)
+  WEB-INF/queries/schema.xml salinan schema.xml pekan 13
+  index.jsp                  kartu daftar query diperbarui (di antara penanda KARTU)
+
+Pemakaian:
+  cp koneksi.example.json koneksi.json   # lalu isi kata sandi dashboard_ro
   python3 buat_query.py
-
-Output:
-  - WEB-INF/queries/<id>.jsp untuk setiap query di queries.json
-  - WEB-INF/queries/queries.json (salinan untuk dibaca index.jsp)
-  
-File ini membaca koneksi.properties untuk mendapatkan kredensial database.
 """
-
+import html
 import json
-import os
+import re
+import shutil
 import sys
+from pathlib import Path
 
-# Path relatif dari lokasi script ini
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-QUERIES_FILE = os.path.join(SCRIPT_DIR, 'queries.json')
-KONEKSI_FILE = os.path.join(SCRIPT_DIR, 'koneksi.properties')
-OUTPUT_DIR = os.path.join(SCRIPT_DIR, 'WEB-INF', 'queries')
+DIR = Path(__file__).resolve().parent
+OUT = DIR / 'WEB-INF' / 'queries'
 
-def baca_koneksi():
-    """Baca koneksi.properties dan kembalikan dict."""
-    koneksi = {}
-    props_file = os.path.join(SCRIPT_DIR, 'koneksi.properties')
-    example_file = os.path.join(SCRIPT_DIR, 'koneksi.example.properties')
-    
-    if os.path.exists(props_file):
-        with open(props_file, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith('#') and '=' in line:
-                    key, value = line.split('=', 1)
-                    koneksi[key.strip()] = value.strip()
-    elif os.path.exists(example_file):
-        print("PERINGATAN: Menggunakan koneksi.example.properties. Salin ke koneksi.properties dengan password yang benar.")
-        with open(example_file, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith('#') and '=' in line:
-                    key, value = line.split('=', 1)
-                    koneksi[key.strip()] = value.strip()
-    else:
-        print("ERROR: File koneksi.properties tidak ditemukan.")
-        sys.exit(1)
-    
-    return koneksi
-
-def escape_xml(text):
-    """Escape karakter khusus XML."""
-    return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
-
-def buat_jsp(query, koneksi):
-    """Buat konten JSP untuk satu query."""
-    jsp_id = query['id']
-    jdbc_url = koneksi.get('jdbcUrl', '')
-    jdbc_driver = koneksi.get('jdbcDriver', 'com.mysql.cj.jdbc.Driver')
-    username = koneksi.get('username', 'dashboard_ro')
-    password = koneksi.get('password', '')
-    
-    # Bentuk JDBC URL dengan username dan password untuk JPivot
-    # Format: jdbc:mysql://host/db?user=x&password=y
-    separator = '&' if '?' in jdbc_url else '?'
-    full_jdbc_url = f"{jdbc_url}{separator}user={username}&password={password}"
-    
-    mdx = query['mdx']
-    judul = query['judul']
-    deskripsi = query['deskripsi']
-    bagian = query['bagian']
-    
-    jsp_content = f'''<%@ page session="true" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+TEMPLATE = '''<%@ page session="true" contentType="text/html; charset=UTF-8" %>
 <%@ taglib uri="http://www.tonbeller.com/jpivot" prefix="jp" %>
-<%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core" %>
 <%-- Dibuat oleh buat_query.py dari queries.json. Jangan diedit langsung. --%>
 
-<jp:mondrianQuery id="query01" 
-  jdbcDriver="{jdbc_driver}"
-  jdbcUrl="{full_jdbc_url}"
-  catalogUri="/WEB-INF/queries/schema.xml">
+<jp:mondrianQuery id="query01" jdbcDriver="{driver}"
+   jdbcUrl="{url}"
+   catalogUri="/WEB-INF/queries/schema.xml"
+   jdbcUser="{user}" jdbcPassword="{password}" connectionPooling="false">
 {mdx}
 </jp:mondrianQuery>
 
-<c:set var="title" scope="request">{escape_xml(judul)}</c:set>
-<c:set var="deskripsi" scope="request">{escape_xml(deskripsi)}</c:set>
-<c:set var="bagian" scope="request">{bagian}</c:set>
+<c:set var="title01" scope="session">{judul}</c:set>
+<c:set var="desc01" scope="session">{deskripsi}</c:set>
+<c:set var="bagian01" scope="session">{bagian}</c:set>
+<c:set var="qid01" scope="session">{id}</c:set>
 '''
-    return jsp_content
+
+KARTU = '''        <a class="q-card" href="view.jsp?query={id}<%= embedQs %>">
+          <span class="q-badge">{grup}</span>
+          <h3>{judul}</h3>
+          <p>{deskripsi}</p>
+        </a>'''
+
 
 def main():
-    # Pastikan direktori output ada
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
-    # Baca koneksi
-    koneksi = baca_koneksi()
-    
-    # Baca queries.json
-    if not os.path.exists(QUERIES_FILE):
-        print(f"ERROR: File {QUERIES_FILE} tidak ditemukan.")
-        sys.exit(1)
-    
-    with open(QUERIES_FILE, 'r', encoding='utf-8') as f:
-        queries = json.load(f)
-    
-    print(f"Membuat {len(queries)} file query JSP...")
-    
-    # Buat file JSP untuk setiap query
-    for query in queries:
-        query_id = query['id']
-        jsp_content = buat_jsp(query, koneksi)
-        output_file = os.path.join(OUTPUT_DIR, f"{query_id}.jsp")
-        
-        with open(output_file, 'w', encoding='utf-8') as f:
-            f.write(jsp_content)
-        
-        print(f"  - {query_id}.jsp")
-    
-    # Salin queries.json ke WEB-INF/queries/ untuk dibaca index.jsp
-    import shutil
-    shutil.copy(QUERIES_FILE, os.path.join(OUTPUT_DIR, 'queries.json'))
-    
-    # Salin schema.xml ke WEB-INF/queries/
-    schema_src = os.path.join(SCRIPT_DIR, 'schema.xml')
-    schema_dst = os.path.join(OUTPUT_DIR, 'schema.xml')
-    if os.path.exists(schema_src):
-        shutil.copy(schema_src, schema_dst)
-        print(f"  - schema.xml (disalin)")
-    
-    print(f"\nSelesai! {len(queries)} file query dibuat di {OUTPUT_DIR}")
+    koneksi_file = DIR / 'koneksi.json'
+    if not koneksi_file.exists():
+        sys.exit('koneksi.json belum ada. Salin dulu: cp koneksi.example.json koneksi.json, lalu isi kata sandinya.')
+    k = json.loads(koneksi_file.read_text(encoding='utf-8'))
+    queries = json.loads((DIR / 'queries.json').read_text(encoding='utf-8'))
+
+    ids = [q['id'] for q in queries]
+    for qid in ids:
+        if not re.fullmatch(r'[a-z0-9_]+', qid):
+            sys.exit(f'id query tidak valid: {qid!r} (hanya huruf kecil, angka, garis bawah)')
+    if len(set(ids)) != len(ids):
+        sys.exit('Ada id query yang dobel di queries.json')
+
+    attr = lambda s: html.escape(str(s), quote=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for q in queries:
+        (OUT / f"{q['id']}.jsp").write_text(TEMPLATE.format(
+            driver=attr(k['jdbcDriver']), url=attr(k['jdbcUrl']),
+            user=attr(k['user']), password=attr(k['password']),
+            mdx=q['mdx'].replace('&', '&amp;').replace('<', '&lt;'),
+            judul=attr(q['judul']), deskripsi=attr(q['deskripsi']),
+            bagian=attr(q['bagian']), id=q['id'],
+        ), encoding='utf-8')
+    shutil.copyfile(DIR / 'schema.xml', OUT / 'schema.xml')
+
+    index = DIR / 'index.jsp'
+    teks = index.read_text(encoding='utf-8')
+    kartu = '\n'.join(KARTU.format(id=q['id'], grup=attr(q['grup']), judul=attr(q['judul']),
+                                   deskripsi=attr(q['deskripsi'])) for q in queries)
+    baru, n = re.subn(r'(<%-- KARTU:MULAI --%>\n).*?(\n\s*<%-- KARTU:SELESAI --%>)',
+                      lambda m: m.group(1) + kartu + m.group(2), teks, flags=re.S)
+    if n != 1:
+        sys.exit('Penanda KARTU:MULAI / KARTU:SELESAI tidak ditemukan di index.jsp')
+    index.write_text(baru, encoding='utf-8')
+
+    print(f'{len(queries)} query dibuat di {OUT}: {", ".join(ids)}')
+    print('index.jsp diperbarui. Langkah berikutnya: salin ke webapps/olap-penjualan (lihat README).')
+
 
 if __name__ == '__main__':
     main()

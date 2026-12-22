@@ -95,8 +95,13 @@
     </div>
   </header>
   <% } else { %>
-  <div style="padding:10px 14px 2px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#b45309;border-bottom:1px solid #e2e8f0;margin-bottom:10px;">
-    <c:out value="${title01}"/>
+  <div style="padding:10px 14px 8px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#b45309;border-bottom:1px solid #e2e8f0;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+    <span><c:out value="${title01}"/></span>
+    <span>
+      <a id="link-analysis" href="/analysis.html#<c:out value="${bagian01}"/>" target="_top" style="color:#b45309;font-weight:700;text-decoration:none;">&larr; Lihat narasi di bagian <c:out value="${bagian01}"/> pada laman Analysis</a>
+      &nbsp;&middot;&nbsp;
+      <a href="index.jsp?embed=1" style="color:#64748b;text-decoration:none;">Daftar query</a>
+    </span>
   </div>
   <% } %>
 

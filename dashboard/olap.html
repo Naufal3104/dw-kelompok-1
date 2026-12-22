@@ -52,6 +52,13 @@
           var q = new URLSearchParams(location.search).get('query');
           if (q) {
             document.getElementById('olap-frame').src = '/olap-penjualan/view.jsp?embed=1&query=' + encodeURIComponent(q);
+            // Bagian Analysis untuk query ini (kirim ada di bagian promosi, sales_person dan produk_tahun di bagiannya masing-masing)
+            var bagian = ({ kirim: 'promosi', sales_person: 'reseller', produk_tahun: 'produk' })[q] || q;
+            document.addEventListener('DOMContentLoaded', function () {
+              var la = document.getElementById('link-analysis-bagian');
+              la.href = 'analysis.html#' + encodeURIComponent(bagian);
+              la.textContent = 'Lihat bagian ' + bagian + ' di Analysis →';
+            });
           }
           // Tinggi iframe mengikuti isi JPivot (satu origin), jadi yang di-scroll hanya halaman, bukan iframe.
           (function () {
@@ -79,7 +86,7 @@
       <footer class="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 font-mono">
         <p>Sumber: Data Warehouse Kelompok 1 — <code class="bg-slate-100 px-1.5 py-0.5 rounded text-copper-600">fact_penjualan_reseller</code></p>
         <nav class="flex items-center gap-4">
-          <a href="analysis.html" class="text-copper-600 hover:text-copper-500 font-semibold">Lihat Analysis →</a>
+          <a id="link-analysis-bagian" href="analysis.html" class="text-copper-600 hover:text-copper-500 font-semibold">Lihat Analysis →</a>
           <a href="index.html" class="text-copper-600 hover:text-copper-500 font-semibold">← Kembali ke Dashboard</a>
         </nav>
       </footer>

@@ -63,6 +63,7 @@
     </header>
     <% } %>
     <div class="q-grid">
+        <%-- KARTU:MULAI --%>
         <a class="q-card" href="view.jsp?query=waktu<%= embedQs %>">
           <span class="q-badge">Waktu</span>
           <h3>Penjualan per waktu</h3>
@@ -71,28 +72,39 @@
         <a class="q-card" href="view.jsp?query=produk<%= embedQs %>">
           <span class="q-badge">Produk</span>
           <h3>Penjualan dan margin per kategori produk</h3>
-          <p>Nilai penjualan, laba kotor perusahaan, margin, dan jumlah unit per kategori. Turun ke subkategori dan produk.</p>
+          <p>Nilai penjualan, jumlah unit, laba kotor, dan margin perusahaan per kategori. Turun ke subkategori dan produk.</p>
+        </a>
+        <a class="q-card" href="view.jsp?query=produk_tahun<%= embedQs %>">
+          <span class="q-badge">Produk</span>
+          <h3>Kategori produk per tahun</h3>
+          <p>Nilai penjualan tiap kategori dari tahun ke tahun. Cocok untuk melihat kapan aksesoris mulai terjual.</p>
         </a>
         <a class="q-card" href="view.jsp?query=reseller<%= embedQs %>">
           <span class="q-badge">Reseller</span>
           <h3>Penjualan per tipe bisnis reseller</h3>
           <p>Nilai penjualan, laba kotor reseller, margin reseller, dan rata-rata nilai order per tipe bisnis. Turun ke reseller perorangan.</p>
         </a>
+        <a class="q-card" href="view.jsp?query=sales_person<%= embedQs %>">
+          <span class="q-badge">Sales Person</span>
+          <h3>Kinerja sales person</h3>
+          <p>Nilai penjualan dan jumlah pesanan per sales person, seluruh periode. Pindahkan Waktu ke filter lewat navigator untuk melihat periode tertentu.</p>
+        </a>
+        <a class="q-card" href="view.jsp?query=wilayah<%= embedQs %>">
+          <span class="q-badge">Wilayah</span>
+          <h3>Penjualan per negara</h3>
+          <p>Nilai penjualan dan jumlah pesanan per negara. Turun ke wilayah penjualan.</p>
+        </a>
         <a class="q-card" href="view.jsp?query=promosi<%= embedQs %>">
           <span class="q-badge">Promosi</span>
-          <h3>Penjualan per kategori promosi</h3>
-          <p>Nilai penjualan dan jumlah unit per kategori promosi. Turun ke promosi per deskripsi.</p>
+          <h3>Penjualan per jenis promosi</h3>
+          <p>Nilai penjualan, jumlah unit, dan jumlah pesanan per jenis promosi. Turun ke nama promosi.</p>
         </a>
         <a class="q-card" href="view.jsp?query=kirim<%= embedQs %>">
           <span class="q-badge">Metode Kirim</span>
           <h3>Penjualan dan pesanan per metode kirim</h3>
           <p>Nilai penjualan dan jumlah pesanan per metode pengiriman.</p>
         </a>
-        <a class="q-card" href="view.jsp?query=wilayah<%= embedQs %>">
-          <span class="q-badge">Wilayah</span>
-          <h3>Penjualan per wilayah</h3>
-          <p>Nilai penjualan dan jumlah pesanan per grup wilayah.</p>
-        </a>
+        <%-- KARTU:SELESAI --%>
     </div>
   </div>
   </main>

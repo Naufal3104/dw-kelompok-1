@@ -1,0 +1,13 @@
+{
+  "view": "https://dw-dashboard.nemesisid.work/olap.html?query=promosi",
+  "iframe": "https://dw-dashboard.nemesisid.work/olap-penjualan/view.jsp?embed=1&query=promosi",
+  "query": "select NON EMPTY {[Measures].[Nilai Penjualan], [Measures].[Jumlah Unit], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n  NON EMPTY [Promosi.Jenis].[Jenis Promo].Members ON ROWS\nfrom [Penjualan Reseller]\nwhere [Waktu].[2013]\n",
+  "display": "Penjualan per jenis promosi\n\u2190 Lihat narasi di bagian promosi pada laman Analysis \u00a0\u00b7\u00a0 Daftar query\n\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\n\t\t\t\n\t\t\t\n\u00a0\tMEASURES\nJENIS\tNILAI PENJUALAN\tJUMLAH UNIT\tJUMLAH PESANAN\n\nNEW PRODUCT\n\t1,024,576.18\t2,323\t116\n\nNO DISCOUNT\n\t29,685,602.07\t83,197\t1,589\n\nSEASONAL DISCOUNT\n\t9,100.86\t680\t30\n\nVOLUME DISCOUNT\n\t2,171,069.64\t16,629\t363\n\nSlicer: [Tahun=2013]",
+  "slicer": "Tahun=2013",
+  "no_discount": {
+    "usd": 29685602.07,
+    "units": 83197,
+    "orders": 1589
+  },
+  "screenshot": "web-olap-promo-2013.png"
+}

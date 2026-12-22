@@ -1,0 +1,159 @@
+{
+  "cube": "Penjualan Reseller",
+  "local_source": "http://127.0.0.1:8080/olap-penjualan/view.jsp?embed=1&query=waktu",
+  "schema": "olap/WEB-INF/queries/schema.xml",
+  "sales_measure": "sum(nilai_penjualan)",
+  "order_measure": "distinct-count(sales_order_id)",
+  "results": [
+    {
+      "period": "2013",
+      "topic": "total",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Waktu].[2013]} ON ROWS\nFROM [Penjualan Reseller]",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Waktu].[2013]} ON ROWS\nFROM [Penjualan Reseller]",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "WAKTU",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "2013",
+          "32,890,348.75",
+          "1,598"
+        ]
+      ],
+      "sales_usd": "32,890,348.75",
+      "distinct_orders": "1,598",
+      "screenshot": "olap-2013-total.png"
+    },
+    {
+      "period": "2013",
+      "topic": "us",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Wilayah].[North America].[US]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Wilayah].[North America].[US]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "WILAYAH",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "US",
+          "19,984,067.16",
+          "964"
+        ]
+      ],
+      "sales_usd": "19,984,067.16",
+      "distinct_orders": "964",
+      "screenshot": "olap-2013-us.png"
+    },
+    {
+      "period": "2013",
+      "topic": "bikes",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Produk].[Bikes]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Produk].[Bikes]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "PRODUK",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "BIKES",
+          "26,055,953.24",
+          "1,297"
+        ]
+      ],
+      "sales_usd": "26,055,953.24",
+      "distinct_orders": "1,297",
+      "screenshot": "olap-2013-bikes.png"
+    },
+    {
+      "period": "2013",
+      "topic": "no-discount",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Promosi.Jenis].[No Discount]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Promosi.Jenis].[No Discount]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "JENIS",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "NO DISCOUNT",
+          "29,685,602.07",
+          "1,589"
+        ]
+      ],
+      "sales_usd": "29,685,602.07",
+      "distinct_orders": "1,589",
+      "screenshot": "olap-2013-no-discount.png"
+    },
+    {
+      "period": "all",
+      "topic": "no-discount",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Promosi.Jenis].[No Discount]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[Semua Waktu])",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\n{[Promosi.Jenis].[No Discount]} ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[Semua Waktu])",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "JENIS",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "NO DISCOUNT",
+          "75,065,011.27",
+          "3,792"
+        ]
+      ],
+      "sales_usd": "75,065,011.27",
+      "distinct_orders": "3,792",
+      "screenshot": "olap-all-no-discount.png"
+    },
+    {
+      "period": "2013",
+      "topic": "westside-plaza",
+      "submitted_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\nFilter([Reseller].[Reseller].Members, [Reseller].CurrentMember.Name = 'Westside Plaza') ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "editor_mdx": "SELECT {[Measures].[Nilai Penjualan], [Measures].[Jumlah Pesanan]} ON COLUMNS,\nFilter([Reseller].[Reseller].Members, [Reseller].CurrentMember.Name = 'Westside Plaza') ON ROWS\nFROM [Penjualan Reseller]\nWHERE ([Waktu].[2013])",
+      "pivot": [
+        [
+          "",
+          "MEASURES"
+        ],
+        [
+          "RESELLER",
+          "NILAI PENJUALAN",
+          "JUMLAH PESANAN"
+        ],
+        [
+          "WESTSIDE PLAZA",
+          "418,802.50",
+          "3"
+        ]
+      ],
+      "sales_usd": "418,802.50",
+      "distinct_orders": "3",
+      "screenshot": "olap-2013-westside-plaza.png"
+    }
+  ]
+}

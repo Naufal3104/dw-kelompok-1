@@ -1,0 +1,6 @@
+{
+  "jdbcDriver": "com.mysql.cj.jdbc.Driver",
+  "jdbcUrl": "jdbc:mysql://127.0.0.1:3306/db_warehouse",
+  "user": "dashboard_ro",
+  "password": "ganti-kata-sandi"
+}

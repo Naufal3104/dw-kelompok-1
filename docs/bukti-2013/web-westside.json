@@ -1,0 +1,13 @@
+{
+  "view": "https://dw-dashboard.nemesisid.work/",
+  "display": "2013\t#1\tWestside Plaza\t$418.8K\t1.037",
+  "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=p2_reseller_tahun",
+  "api_row": {
+    "tahun": 2013,
+    "peringkat": 1,
+    "nama_reseller": "Westside Plaza",
+    "nilai_penjualan": 418802.5,
+    "jumlah_unit": 1037
+  },
+  "screenshot": "web-westside-2013.png"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "view": "https://dw-dashboard.nemesisid.work/",
+    "display": {
+      "kpi-nilai": "$32.89M",
+      "kpi-pesanan": "1.598",
+      "filter-active-text": "Filter aktif — Tahun: 2013"
+    },
+    "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=kpi&tahun=2013",
+    "api_sekarang": {
+      "nilai_penjualan": 32890348.75,
+      "biaya": 33164716.48,
+      "jumlah_pesanan": 1598,
+      "reseller_aktif": 554,
+      "margin_persen": -0.008341891783680173,
+      "laba_perusahaan": -274367.73000000045
+    },
+    "screenshot": "web-dashboard-2013-all.png"
+  },
+  {
+    "view": "https://dw-dashboard.nemesisid.work/",
+    "display": {
+      "kpi-nilai": "$26.06M",
+      "kpi-pesanan": "1.297",
+      "filter-active-text": "Filter aktif — Tahun: 2013 - Kategori: Bikes"
+    },
+    "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=kpi&tahun=2013&kategori=Bikes",
+    "api_sekarang": {
+      "nilai_penjualan": 26055953.24,
+      "biaya": 26938787.84,
+      "jumlah_pesanan": 1297,
+      "reseller_aktif": 489,
+      "margin_persen": -0.03388226068216576,
+      "laba_perusahaan": -882834.6000000015
+    },
+    "screenshot": "web-dashboard-2013-bikes.png"
+  },
+  {
+    "view": "https://dw-dashboard.nemesisid.work/",
+    "display": {
+      "kpi-nilai": "$19.98M",
+      "kpi-pesanan": "964",
+      "filter-active-text": "Filter aktif — Tahun: 2013 - Cross-filter Negara: US"
+    },
+    "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=kpi&tahun=2013&negara=US",
+    "api_sekarang": {
+      "nilai_penjualan": 19984067.16,
+      "biaya": 19985056.58,
+      "jumlah_pesanan": 964,
+      "reseller_aktif": 331,
+      "margin_persen": -4.9510442097516594e-05,
+      "laba_perusahaan": -989.4199999980628
+    },
+    "screenshot": "web-dashboard-2013-us.png"
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "observations": [
+    {
+      "view": "https://dw-dashboard.nemesisid.work/analysis.html",
+      "display_headers": "TAHUN\tBULAN TERDATA\tNILAI PENJUALAN\tPESANAN\tRATA-RATA / PESANAN",
+      "display_row": "2013\t12\t$32.890.349\t1.598\t$0",
+      "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=analisis",
+      "api_array": "per_tahun",
+      "api_row": {
+        "tahun": 2013,
+        "nilai": 32890348.750000004,
+        "pesanan": 1598,
+        "bulan_ada": 12,
+        "bulan_awal": 1,
+        "bulan_akhir": 12
+      },
+      "screenshot": "web-analysis-2013.png"
+    },
+    {
+      "view": "https://dw-dashboard.nemesisid.work/analysis.html",
+      "display_headers": "JENIS PROMOSI\tBARIS\tPENJUALAN\tDISKON\tDISKON %",
+      "display_row": "No Discount\t57.637\t$75.065.011\t$0\t0,0%",
+      "api_url": "https://dw-dashboard.nemesisid.work/api/api.php?q=analisis",
+      "api_array": "promosi",
+      "api_row": {
+        "jenis": "No Discount",
+        "kategori": "No Discount",
+        "baris": 57637,
+        "nilai": 75065011.27,
+        "diskon": 0,
+        "diskon_persen": 0
+      },
+      "screenshot": "web-analysis-promo-all-time.png"
+    }
+  ],
+  "promo_scope_check": {
+    "url_all_time": "https://dw-dashboard.nemesisid.work/api/api.php?q=p4_promosi",
+    "url_year": "https://dw-dashboard.nemesisid.work/api/api.php?q=p4_promosi&tahun=2013",
+    "identical": true,
+    "no_discount": {
+      "deskripsi": "No Discount",
+      "jenis": "No Discount",
+      "persentase_diskon": 0,
+      "nilai_penjualan": 75065011.27,
+      "jumlah_unit": 180697,
+      "jumlah_pesanan": 3792,
+      "selisih_harga_reseller": 0.399952
+    },
+    "annual_value": null,
+    "note": "Dashboard P4 responses identical; Analysis promo table is all-time, not annual."
+  }
+}
